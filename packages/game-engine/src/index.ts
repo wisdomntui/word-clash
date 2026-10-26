@@ -17,3 +17,5 @@ export {hasLegalMove} from './legal-moves.ts';
 export {expireTurn, submitMove} from './round-transitions.ts';
 export type {SubmitMoveResult} from './round-transitions.ts';
 export type {RoundEndReason} from './game-types.ts';
+export {scoreRound} from './scoring.ts';
+export type {RoundScores} from './scoring.ts';

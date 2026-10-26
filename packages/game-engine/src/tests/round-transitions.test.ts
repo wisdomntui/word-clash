@@ -113,4 +113,24 @@ describe('expireTurn', () => {
 
     expect(expireTurn(state, dictionary)).toBe(state);
   });
+
+  it('ends in a stalemate without eliminating anyone when no moves exist', () => {
+    const noMovesDictionary = createWordDictionary(['cat']);
+
+    const state = createRound({
+      players: [
+        {id: 'p1', name: 'Ada'},
+        {id: 'p2', name: 'Tunde'},
+      ],
+      startingWord: 'cat',
+      dictionary: noMovesDictionary,
+    });
+
+    const nextState = expireTurn(state, noMovesDictionary);
+
+    expect(nextState.status).toBe('completed');
+    expect(nextState.winnerId).toBeNull();
+    expect(nextState.endReason).toBe('stalemate');
+    expect(nextState.eliminatedPlayerIds.size).toBe(0);
+  });
 });

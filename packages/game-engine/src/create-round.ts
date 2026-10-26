@@ -42,5 +42,6 @@ export function createRound({
     status: RoundStatus.Active,
     winnerId: null,
     endReason: null,
+    eliminatedPlayerOrder: [],
   };
 }

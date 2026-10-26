@@ -106,12 +106,21 @@ export function expireTurn(
     return completeRound(state, null, RoundEndReason.Stalemate);
   }
 
+  if (!hasLegalMove(state.currentWord, state.usedWords, dictionary)) {
+    return completeRound(state, null, RoundEndReason.Stalemate);
+  }
+
   const eliminatedPlayerIds = new Set(state.eliminatedPlayerIds);
   eliminatedPlayerIds.add(activePlayer.id);
+  const eliminatedPlayerOrder = [
+    ...state.eliminatedPlayerOrder,
+    activePlayer.id,
+  ];
 
   const eliminatedState: RoundState = {
     ...state,
     eliminatedPlayerIds,
+    eliminatedPlayerOrder,
   };
 
   const remainingPlayers = getRemainingPlayers(eliminatedState);

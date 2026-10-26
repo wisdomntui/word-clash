@@ -34,4 +34,5 @@ export interface RoundState {
   status: RoundStatus;
   winnerId: PlayerId | null;
   endReason: RoundEndReason | null;
+  eliminatedPlayerOrder: PlayerId[];
 }
