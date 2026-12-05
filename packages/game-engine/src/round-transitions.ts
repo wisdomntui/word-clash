@@ -2,14 +2,9 @@ import {WordDictionary} from './dictionary.ts';
 import {hasLegalMove} from './legal-moves.ts';
 import {recordWord} from './word-history.ts';
 import {getNextPlayerIndex, getRemainingPlayers} from './turns.ts';
-import {
-  RoundEndReason,
-  RoundStatus,
-  PlayerId,
-  RoundState,
-  Reason,
-} from './game-types.ts';
+import {PlayerId, RoundState} from './game-types.ts';
 import {validateMove} from './validate-move.ts';
+import {Reason, RoundEndReason, RoundStatus} from './enums.ts';
 
 export type SubmitMoveResult =
   | {accepted: true; state: RoundState}

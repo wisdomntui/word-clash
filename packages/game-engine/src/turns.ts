@@ -1,4 +1,5 @@
-import {Player, PlayerId, RoundState, RoundStatus} from './game-types.ts';
+import {RoundStatus} from './enums.ts';
+import type {Player, PlayerId, RoundState} from './game-types.ts';
 
 export function getActivePlayer(state: RoundState): Player | null {
   if (state.status !== RoundStatus.Active) {

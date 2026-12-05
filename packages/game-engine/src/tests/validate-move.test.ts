@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {validateMove} from '../validate-move.ts';
 import {createWordDictionary} from '../dictionary.ts';
+import {Reason} from '../enums.ts';
 
 const dictionary = createWordDictionary(['cat', 'cot', 'cut', 'dog']);
 
@@ -31,7 +32,7 @@ describe('validateMove', () => {
       }),
     ).toEqual({
       valid: false,
-      reason: 'EMPTY_WORD',
+      reason: Reason.EMPTY_WORD,
     });
   });
 
@@ -45,7 +46,7 @@ describe('validateMove', () => {
       }),
     ).toEqual({
       valid: false,
-      reason: 'INVALID_TRANSFORMATION',
+      reason: Reason.INVALID_TRANSFORMATION,
     });
   });
 
@@ -59,7 +60,7 @@ describe('validateMove', () => {
       }),
     ).toEqual({
       valid: false,
-      reason: 'INVALID_TRANSFORMATION',
+      reason: Reason.INVALID_TRANSFORMATION,
     });
   });
 
@@ -73,7 +74,7 @@ describe('validateMove', () => {
       }),
     ).toEqual({
       valid: false,
-      reason: 'WORD_ALREADY_USED',
+      reason: Reason.WORD_ALREADY_USED,
     });
   });
 
@@ -101,7 +102,7 @@ describe('validateMove', () => {
       }),
     ).toEqual({
       valid: false,
-      reason: 'WORD_NOT_IN_DICTIONARY',
+      reason: Reason.WORD_NOT_IN_DICTIONARY,
     });
   });
 });

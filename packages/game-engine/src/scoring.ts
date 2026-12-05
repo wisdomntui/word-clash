@@ -1,3 +1,4 @@
+import {RoundEndReason, RoundStatus} from './enums.ts';
 import type {PlayerId, RoundState} from './game-types.ts';
 
 export type RoundScores = Record<PlayerId, number>;
@@ -7,7 +8,10 @@ export function scoreRound(state: RoundState): RoundScores {
     state.players.map((player) => [player.id, 0]),
   );
 
-  if (state.status !== 'completed' || state.endReason !== 'winner') {
+  if (
+    state.status !== RoundStatus.Completed ||
+    state.endReason !== RoundEndReason.Winner
+  ) {
     return scores;
   }
 

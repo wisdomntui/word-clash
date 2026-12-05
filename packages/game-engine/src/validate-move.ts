@@ -1,7 +1,7 @@
 import {hasWordBeenUsed, normalizeWord} from './word-history.ts';
 import {differsByOneLetter} from './word-rules.ts';
 import {isDictionaryWord, WordDictionary} from './dictionary.ts';
-import {Reason} from './game-types.ts';
+import {Reason} from './enums.ts';
 
 export type MoveValidationResult =
   | {valid: true; word: string}

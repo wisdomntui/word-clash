@@ -1,5 +1,6 @@
 import {normalizeWord} from './word-history.ts';
-import {Player, RoundState, RoundStatus} from './game-types.ts';
+import {Player, RoundState} from './game-types.ts';
+import {RoundStatus} from './enums.ts';
 import {WordDictionary} from './dictionary.ts';
 
 export interface CreateRoundInput {

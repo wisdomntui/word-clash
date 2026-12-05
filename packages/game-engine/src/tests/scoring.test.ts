@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {scoreRound} from '../scoring.ts';
-import {RoundEndReason, RoundStatus, type RoundState} from '../game-types.ts';
+import {RoundState} from '../game-types.ts';
+import {RoundEndReason, RoundStatus} from '../enums.ts';
 
 const players = [
   {id: 'p1', name: 'Ada'},

@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {createWordDictionary} from '../dictionary.ts';
 import {createRound} from '../create-round.ts';
 import {expireTurn, submitMove} from '../round-transitions.ts';
-import {Reason, RoundEndReason, RoundStatus} from '../game-types.ts';
+import {Reason, RoundEndReason, RoundStatus} from '../enums.ts';
 
 const dictionary = createWordDictionary([
   'cat',
