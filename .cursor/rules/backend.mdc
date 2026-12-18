@@ -1,0 +1,77 @@
+---
+description: Backend standards for the Word Clash Node.js and Express API.
+globs: "apps/api/**/*.ts"
+alwaysApply: false
+---
+
+# Word Clash Backend Rules
+
+Follow the root `AGENTS.md`. Inspect the existing API structure before introducing layers or conventions.
+
+## TypeScript
+- All backend source must be TypeScript (`.ts`). Do not add JavaScript source files.
+- Use strict, explicit types at module boundaries. Avoid `any`; use `unknown` for untrusted values and narrow it.
+- Avoid broad type assertions.
+- Use `.ts` extensions for relative imports, consistent with the package's NodeNext configuration and build output.
+- Keep HTTP, application, persistence, and domain types distinct where their responsibilities differ.
+- Reuse game-domain types from `@word-clash/game-engine`.
+
+## HTTP boundaries and validation
+- Treat request bodies, parameters, query values, and headers as untrusted.
+- Validate external input at the route boundary with the project's existing runtime validation library.
+- Never assume TypeScript types validate incoming JSON.
+- Return consistent, client-safe validation errors.
+- Apply sensible request-size limits and validate identifiers, strings, arrays, and numeric ranges.
+- Pass validated, explicit arguments into application logic rather than raw request objects.
+
+## Responsibilities and architecture
+- Keep controllers focused on HTTP concerns: parse validated input, invoke application logic, and format responses.
+- Put multi-step orchestration in focused services/use cases when it improves clarity.
+- Use a data-access boundary where useful; do not create repository abstractions for trivial queries without a reason.
+- Keep game rules, move validation, turn progression, eliminations, and scoring in `@word-clash/game-engine`.
+- Never duplicate engine decisions in controllers or services.
+- Avoid unnecessary layers, generic frameworks, and speculative abstractions.
+
+## Game authority and integrity
+- The backend is authoritative for online game state and outcomes.
+- Never trust the client to determine move validity, active player, turn expiry, elimination, round/match winner, or scores.
+- Validate and compute transitions on the server using the shared engine.
+- Use server-controlled timestamps and deadlines. A client countdown is presentation only.
+- Protect state-changing operations against duplicate submissions and retries where appropriate.
+- Handle concurrency explicitly when simultaneous operations can affect the same match.
+- Do not accept client state snapshots as authoritative without validation against server-owned state.
+
+## Security and configuration
+- Use secure defaults appropriate to the deployment environment.
+- Configure CORS narrowly for known origins.
+- Use suitable security headers, request limits, and rate limits for abuse-prone endpoints.
+- Authenticate and authorize protected operations; verify room and match membership.
+- Keep secrets in environment variables or a secret manager. Never commit credentials or return them to clients.
+- Avoid logging passwords, tokens, sensitive personal data, or full request bodies by default.
+- Do not expose stack traces, SQL details, internal paths, or secrets in production responses.
+- Keep dependencies maintained and add security packages only when needed.
+
+## Database and external services
+- Follow the project's established database client and data-access conventions.
+- Use transactions when related writes must succeed or fail together.
+- Fetch only needed data; avoid N+1 queries and unnecessary repeated queries.
+- Add indexes based on actual query patterns and constraints.
+- Keep database access out of the game engine.
+- Handle external-service failures, timeouts, and retries explicitly. Make retries safe for non-idempotent operations.
+- Keep migrations and seed data reproducible.
+
+## Errors, observability, and performance
+- Use centralized error handling and a consistent response shape.
+- Distinguish expected client/domain errors from unexpected server failures.
+- Never silently swallow errors.
+- Use structured logs without secrets or unnecessary personal data.
+- Avoid blocking the Node.js event loop with CPU-heavy synchronous work.
+- Set appropriate timeouts and resource limits.
+- Do not add caches, queues, workers, or complex performance infrastructure without a demonstrated need.
+
+## Testing and change discipline
+- Test successful requests, malformed input, authorization failures, domain rejections, and unexpected failures.
+- Test game rules in the shared engine rather than maintaining a second API implementation.
+- Add regression tests for bugs.
+- Make the smallest coherent change; avoid unrelated refactors and unjustified dependencies.
+- Run relevant tests, type checks, and builds. Report actual results.

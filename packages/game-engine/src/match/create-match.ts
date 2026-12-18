@@ -37,5 +37,6 @@ export function createMatch({
     status: MatchStatus.Active,
     winnerId: null,
     suddenDeath: false,
+    recordedRoundInstanceIds: new Set(),
   };
 }

@@ -38,7 +38,7 @@ describe('recordRoundResult', () => {
     const match = createMatch({players, roundsToPlay: 2});
     const round = completedRound('p1', ['p2', 'p3'], RoundEndReason.Winner);
 
-    const result = recordRoundResult(match, round);
+    const result = recordRoundResult(match, round, {roundInstanceId: 'round-1'});
 
     expect(result.accepted).toBe(true);
 
@@ -57,7 +57,7 @@ describe('recordRoundResult', () => {
     const match = createMatch({players, roundsToPlay: 1});
     const round = completedRound('p1', ['p2', 'p3'], RoundEndReason.Winner);
 
-    const result = recordRoundResult(match, round);
+    const result = recordRoundResult(match, round, {roundInstanceId: 'round-1'});
 
     expect(result.accepted).toBe(true);
 
@@ -74,7 +74,7 @@ describe('recordRoundResult', () => {
     };
     const round = completedRound(null, [], RoundEndReason.Stalemate);
 
-    const result = recordRoundResult(match, round);
+    const result = recordRoundResult(match, round, {roundInstanceId: 'round-1'});
 
     expect(result.accepted).toBe(true);
 
@@ -93,7 +93,7 @@ describe('recordRoundResult', () => {
     };
     const round = completedRound(null, [], RoundEndReason.Stalemate);
 
-    const result = recordRoundResult(match, round);
+    const result = recordRoundResult(match, round, {roundInstanceId: 'round-1'});
 
     expect(result.accepted).toBe(true);
 
@@ -112,7 +112,7 @@ describe('recordRoundResult', () => {
     };
     const round = completedRound('p2', ['p1', 'p3'], RoundEndReason.Winner);
 
-    const result = recordRoundResult(match, round);
+    const result = recordRoundResult(match, round, {roundInstanceId: 'round-1'});
 
     expect(result.accepted).toBe(true);
 
@@ -129,7 +129,7 @@ describe('recordRoundResult', () => {
     };
     const round = completedRound(null, [], RoundEndReason.Stalemate);
 
-    const result = recordRoundResult(match, round);
+    const result = recordRoundResult(match, round, {roundInstanceId: 'round-1'});
 
     expect(result.accepted).toBe(true);
 
@@ -148,7 +148,7 @@ describe('recordRoundResult', () => {
       endReason: null,
     };
 
-    const result = recordRoundResult(match, round);
+    const result = recordRoundResult(match, round, {roundInstanceId: 'round-1'});
 
     expect(result).toEqual({
       accepted: false,
@@ -160,13 +160,17 @@ describe('recordRoundResult', () => {
     const match = createMatch({players, roundsToPlay: 1});
     const round = completedRound('p1', ['p2'], RoundEndReason.Winner);
 
-    const result = recordRoundResult(match, {
-      ...round,
-      players: [
-        {id: 'p1', name: 'Ada'},
-        {id: 'p2', name: 'Tunde'},
-      ],
-    });
+    const result = recordRoundResult(
+      match,
+      {
+        ...round,
+        players: [
+          {id: 'p1', name: 'Ada'},
+          {id: 'p2', name: 'Tunde'},
+        ],
+      },
+      {roundInstanceId: 'round-1'},
+    );
 
     expect(result).toEqual({
       accepted: false,
@@ -182,11 +186,30 @@ describe('recordRoundResult', () => {
     };
     const round = completedRound('p1', ['p2'], RoundEndReason.Winner);
 
-    const result = recordRoundResult(match, round);
+    const result = recordRoundResult(match, round, {roundInstanceId: 'round-1'});
 
     expect(result).toEqual({
       accepted: false,
       reason: MatchEndReason.MATCH_COMPLETED,
     });
+  });
+
+  it('rejects recording the same round instance twice', () => {
+    const match = createMatch({players, roundsToPlay: 2});
+    const round = completedRound('p1', ['p2', 'p3'], RoundEndReason.Winner);
+
+    const first = recordRoundResult(match, round, {roundInstanceId: 'round-1'});
+    expect(first.accepted).toBe(true);
+    if (!first.accepted) return;
+
+    const duplicate = recordRoundResult(first.state, round, {
+      roundInstanceId: 'round-1',
+    });
+
+    expect(duplicate).toEqual({
+      accepted: false,
+      reason: MatchEndReason.ROUND_ALREADY_RECORDED,
+    });
+    expect(first.state.roundsPlayed).toBe(1);
   });
 });

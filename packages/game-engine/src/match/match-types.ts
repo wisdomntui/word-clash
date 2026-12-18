@@ -9,4 +9,5 @@ export interface MatchState {
   status: MatchStatus;
   winnerId: PlayerId | null;
   suddenDeath: boolean;
+  recordedRoundInstanceIds: ReadonlySet<string>;
 }

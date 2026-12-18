@@ -1,0 +1,90 @@
+---
+description: Domain and shared game-engine standards for Word Clash.
+globs: "packages/game-engine/**/*.ts"
+alwaysApply: false
+---
+
+# Word Clash Game-Engine Rules
+
+Follow the root `AGENTS.md`. This package is the single source of truth for Word Clash domain rules and deterministic state transitions.
+
+## TypeScript
+- All source and test code must be TypeScript (`.ts`). Do not add JavaScript source files.
+- Use strict TypeScript and explicit domain types and function boundaries.
+- Avoid `any`; use `unknown` and narrow it safely.
+- Prefer discriminated unions for operation results and meaningful state variants.
+- Avoid broad assertions and non-null assertions unless an invariant is clear.
+- Use `.ts` extensions in relative imports. Preserve `rewriteRelativeImportExtensions` and NodeNext build compatibility.
+- Keep public exports intentional and update `index.ts` when a supported public API changes.
+
+## Independence
+- Keep the engine independent of React, Express, browser APIs, Node filesystem APIs, databases, network clients, Socket.IO, and UI libraries.
+- Do not read environment variables, access global application state, or perform hidden I/O.
+- Do not create timers or schedule work inside the engine. Accept explicit time/deadline inputs or expose deterministic transition functions.
+- Keep dictionary file loading and persistence outside the engine. The engine may accept dictionary data and parse supplied text, but must not read files.
+- Keep the package reusable by frontend, backend, tests, and future clients.
+
+## Single source of truth
+- All rules for word transformations, dictionary acceptance, used words, turn order, legal moves, timeouts, eliminations, round outcomes, scoring, and match progression belong here.
+- Never duplicate or independently reinterpret these rules in the frontend or backend.
+- When a rule changes, update the engine and its tests first, then update consumers.
+- Do not silently change established rules. Ask for a product decision when behavior is materially ambiguous.
+
+## Determinism and state transitions
+- Prefer pure functions: identical inputs should produce identical outputs without hidden side effects.
+- Pass dependencies explicitly, including dictionaries and relevant timestamps.
+- Treat input state as immutable. Return new state objects and collections.
+- Never mutate caller-owned arrays, objects, maps, or sets.
+- Validate transition preconditions before producing new state.
+- Rejected operations must leave the original state unchanged.
+- Keep random selection, clock access, persistence, and domain transitions separate. Inject selected values or isolate nondeterministic decisions behind explicit inputs.
+
+## Domain structure and simplicity
+- Separate word-level rules, dictionary behavior, round lifecycle, match lifecycle, scoring, and session orchestration where that improves clarity.
+- Give functions one clear responsibility and use domain-focused names.
+- Avoid circular dependencies and unnecessary coupling.
+- Avoid generic abstractions, class hierarchies, or design patterns without a concrete current need.
+- Keep the public API small. Do not export internal helpers without a consumer need.
+- Do not reorganize the package to match a hypothetical structure. Refactor when the current structure materially harms clarity or maintainability.
+
+## Validation and result modeling
+- Validate setup at creation boundaries: player counts, unique IDs, valid names, round counts, and starting-word requirements.
+- Model expected operation failures with explicit result types and stable reason codes where appropriate.
+- Reserve thrown errors for invalid configuration, programmer errors, or exceptional conditions. Prefer typed results for ordinary rejected moves.
+- Ensure completed rounds and matches cannot accept further operations.
+- Guard against invalid player indexes, missing players, duplicate participants, and inconsistent state.
+- Never rely on frontend validation for correctness.
+
+## Game invariants
+Unless the product owner changes them, preserve these rules:
+- A round supports 2–6 players.
+- A legal move preserves word length and changes exactly one letter.
+- A submitted word must exist in the supplied dictionary.
+- A word, including the starting word, cannot be reused during the same round.
+- Word comparison is normalized consistently (trimmed and case-insensitive).
+- Only the active, non-eliminated player may submit a move.
+- A timeout eliminates the active player only when a legal move was available.
+- If no legal move exists, the round ends in a stalemate without eliminating the active player.
+- The last remaining player wins the round.
+- A normal round awards 3 points to the winner and 1 point to the runner-up (the last eliminated player); others receive 0.
+- A stalemate awards no points.
+- A match runs for its configured scheduled rounds. A sole highest scorer wins; a tie for highest score enters sudden death.
+- In sudden death, the winner of the first decisive round wins the match; a stalemate requires another sudden-death round.
+
+If implementation and these invariants disagree, report the discrepancy rather than silently choosing one.
+
+## Testing and correctness
+- Add or update Vitest tests for every meaningful rule or transition.
+- Test expected behavior, boundaries, invalid operations, and regressions.
+- Verify rejected operations do not mutate input state.
+- Cover turn-order wraparound, eliminated players, no-legal-move cases, duplicate words, ties, stalemates, and completed-state behavior.
+- Prefer tests of public behavior over tests coupled to private implementation details.
+- Do not weaken or delete tests merely to make an implementation pass. Explain when a test encodes an outdated product rule.
+- Run the package's test, typecheck, and build scripts before completing a change. Report actual results.
+
+## Performance and simplicity
+- Prefer simple algorithms and standard data structures until measurement shows they are insufficient.
+- Be mindful that dictionary size affects legal-move searches.
+- Avoid repeated normalization or repeated full dictionary scans when a straightforward improvement is justified.
+- Benchmark realistic dictionary sizes before introducing complex indexes, caches, or precomputation.
+- Never trade correctness or readability for speculative performance gains.

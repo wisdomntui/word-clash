@@ -26,5 +26,19 @@ export enum MatchStatus {
 export enum MatchEndReason {
   MATCH_COMPLETED = 'Match Completed',
   ROUND_NOT_COMPLETED = 'Round Not Completed',
+  ROUND_ALREADY_RECORDED = 'Round Already Recorded',
   PLAYER_MISMATCH = 'Player Mismatch',
+}
+
+export enum SessionPhase {
+  AwaitingRound = 'awaiting-round',
+  RoundActive = 'round-active',
+  MatchComplete = 'match-complete',
+}
+
+export enum SessionActionReason {
+  ROUND_ALREADY_ACTIVE = 'Round Already Active',
+  MATCH_ALREADY_COMPLETE = 'Match Already Complete',
+  NO_ACTIVE_ROUND = 'No Active Round',
+  INVALID_SESSION_STATE = 'Invalid Session State',
 }

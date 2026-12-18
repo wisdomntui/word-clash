@@ -1,0 +1,75 @@
+---
+description: Word Clash global workflow, architecture, engineering standards, and completion reporting
+alwaysApply: true
+---
+
+# Word Clash
+
+For substantial tasks, read the root `AGENTS.md` and `WORD-CLASH-ROADMAP.md`. Treat the repository (source code, tests, configuration, and Git history) as the source of truth—not roadmap checkboxes or previous conversations.
+
+## Architecture
+
+- Deterministic game rules belong in `packages/game-engine`. Do not duplicate validation, scoring, or match/round logic in React or Express.
+- `apps/api` is responsible for enforcing game rules in online play. Clients must never be authoritative for move validity, scores, winners, or game outcomes.
+- Keep clear boundaries between the frontend, backend, and shared game engine.
+- Use TypeScript only for application code (`.ts` / `.tsx`). Game-engine relative imports use `.ts` extensions.
+- Use pnpm and preserve the existing monorepo structure: `apps/web`, `apps/api`, and `packages/game-engine`.
+
+## Engineering Standards
+
+- Prefer simple, readable, maintainable solutions over unnecessary abstractions.
+- Follow existing project conventions and reuse existing utilities where appropriate.
+- Avoid duplicated logic, unnecessary dependencies, premature optimization, and overengineering.
+- Do not introduce new architectural patterns, libraries, or abstractions without a clear justification.
+- Keep responsibilities clear and avoid coupling unrelated parts of the application.
+
+## Before Making Changes
+
+- Inspect relevant files and existing implementations before modifying them.
+- Verify implementation status before building on previous work.
+- Understand existing patterns and dependencies before introducing new ones.
+- Do not rewrite working implementations without a clear technical reason.
+- Preserve existing user changes. Never overwrite or discard unrelated work.
+
+## Verification
+
+Run checks appropriate to the scope of the changes. Do not claim something works unless the relevant checks have actually passed.
+
+For game-engine changes, run:
+
+```bash
+pnpm --filter @word-clash/game-engine test
+pnpm --filter @word-clash/game-engine typecheck
+pnpm --filter @word-clash/game-engine build
+```
+
+For frontend and API changes, run their relevant tests, typechecks, and builds where available.
+
+For cross-package changes, verify every affected package.
+
+Game-engine tests run from `src/**/*.test.ts` only (`vitest.config.ts`). Local `dist/` output must not be treated as test source.
+
+Report checks that were not run and explain why.
+
+## Git Workflow
+
+- Prefer small, focused, reviewable diffs.
+- Review the final diff and ensure unrelated files have not been modified.
+- Create Git commits only when the user explicitly asks.
+- Never perform destructive Git operations or discard existing changes without explicit permission.
+
+## Completion Report
+
+For every substantial task, conclude with a concise completion report containing:
+
+1. **Applicable rules:** Identify the global and scoped project rules relevant to the task.
+2. **Implementation:** Summarize what was changed and which files were affected.
+3. **Compliance:** Confirm whether the implementation follows the applicable rules. Explicitly disclose any deviations.
+4. **Verification:** List the tests, typechecks, and builds executed, including whether they passed or failed.
+5. **Outstanding issues:** Identify unresolved problems, assumptions, skipped checks, or follow-up work.
+
+Do not claim that a rule was followed merely because it was available in context. Base compliance claims on the actual implementation and verification performed.
+
+If a check could not be executed, state that clearly rather than implying it passed.
+
+For trivial tasks, keep the report proportionate. Do not produce unnecessary reporting for simple explanations or minor questions.

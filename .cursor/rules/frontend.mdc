@@ -1,0 +1,60 @@
+---
+description: Frontend standards for the Word Clash React application.
+globs: "apps/web/**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# Word Clash Frontend Rules
+
+Follow the root `AGENTS.md`. Inspect existing patterns before introducing new ones.
+
+## TypeScript
+- All application source must be TypeScript: `.ts` for modules and `.tsx` for React components. Do not add `.js` or `.jsx` source files.
+- Use strict, explicit types at component, state, and API boundaries. Avoid `any`; use `unknown` and narrow it.
+- Avoid assertions that silence errors. Model the data correctly instead.
+- Use `.ts` extensions for relative imports where supported by the package configuration.
+- Reuse domain types from `@word-clash/game-engine`; do not redefine them in the UI.
+
+## Components and composition
+- Keep components focused and give each a clear responsibility.
+- Prefer composition and reusable components when they improve clarity or remove meaningful duplication.
+- Do not split components or create abstractions solely to reduce line count.
+- Keep presentation separate from data access and orchestration when that improves readability.
+- Keep game rules, scoring, turn decisions, and move validation out of components. Use the shared engine.
+
+## React state and effects
+- Keep state close to where it is used. Avoid duplicated state; derive values when possible.
+- Keep rendering pure and do not mutate props, state, or shared objects.
+- Follow the Rules of Hooks.
+- Use event handlers for user-triggered actions.
+- Use `useEffect` primarily to synchronize with external systems. Avoid effects for derived values or actions that belong in event handlers.
+- Clean up subscriptions, listeners, and external resources created by effects.
+- Do not add `useMemo`, `useCallback`, or `React.memo` by default. Optimize when there is a measured or clear performance reason.
+
+## API communication
+- Follow the existing API client and data-fetching conventions; do not create competing clients.
+- Treat network data as untrusted at runtime; TypeScript types do not validate JSON.
+- Represent loading, success, empty, and error states deliberately.
+- Prevent duplicate submissions and handle stale requests where relevant.
+- The server is authoritative for online game decisions. Client-side validation may improve feedback but must not determine outcomes.
+- Never expose server secrets or privileged configuration in frontend code.
+
+## Styling and accessibility
+- Use the existing Tailwind CSS v4 setup and established design tokens.
+- Build mobile-first and verify narrow and large viewports.
+- Support light and dark themes consistently. Prefer semantic theme tokens over hard-coded colors.
+- Prefer semantic HTML. Interactive controls need accessible names, keyboard support, and visible focus states.
+- Associate form labels and validation feedback with inputs. Do not communicate status through color alone.
+- Respect reduced-motion preferences for non-essential animation.
+
+## Tests and performance
+- Test meaningful user-visible behavior, forms, game interactions, and error states.
+- Avoid unnecessary renders, repeated requests, and expensive render-time work.
+- Do not add caching, memoization, virtualization, or complex state libraries without a concrete need.
+- Run relevant tests, type checks, and builds. Report only checks actually run.
+
+## Change discipline
+- Make the smallest coherent change that meets the requirement.
+- Avoid unrelated refactors and dependencies unless justified.
+- Preserve existing behavior unless the task explicitly changes it.
+- Summarize important decisions and verification results.
