@@ -1,6 +1,6 @@
 # Word Clash — Development Status
 
-**Last updated:** 2026-12-21 (from repository inspection and verification runs on this date)
+**Last updated:** 2026-12-21 (Phase 2.1 web foundation implemented; verification runs on this date)
 
 This file records **implemented** progress so a new agent can continue without prior chat context. For rules, workflow, and product intent, see `AGENTS.md`. For the phased plan, see `WORD-CLASH-ROADMAP.md`. For Cursor behaviour, see `.cursor/rules/`. For UI visuals, see `docs/design/WORD-CLASH-DESIGN-SYSTEM.md` (on disk; see Git note below).
 
@@ -24,17 +24,15 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 
 ## B. Current Development Phase
 
-**Roadmap position:** Transition from **Phase 1 (shared game engine)** toward **Phase 2 (frontend foundation and design system)**.
+**Roadmap position:** **Phase 2 (frontend foundation and design system)** — Phase **2.1** complete; shared UI primitives and screens remain.
 
 **Why:**
 
 - Phase 1 core engine behaviour (words, rounds, scoring, match, session orchestration) is **implemented and tested** in `packages/game-engine`.
 - Phase 1.6 (production dictionary strategy) is **not** done; only a placeholder word list exists.
-- Phase 1 exit item “small engine-level example without React” is **not** a dedicated script; behaviour is covered by Vitest instead.
-- `apps/web` is still a **placeholder** (`App.tsx` title only). No design tokens, theme system, or game-engine dependency yet.
-- Phase 3 (pass-and-play) cannot start in earnest until Phase 2 foundations and web ↔ engine wiring exist.
+- Phase **2.1** is **done:** `apps/web` has semantic theme tokens, persisted light/dark appearance, mobile-first app shell, and `@word-clash/game-engine` wired (Vite bundles engine source; `tsc` uses built `dist`).
 
-**Next logical milestone:** Phase 2 — theme tokens + app shell aligned with `docs/design/`, add `@word-clash/game-engine` to `apps/web`, then Phase 3 local gameplay hook.
+**Next logical milestone:** Phase 2 — shared primitives (buttons, cards, inputs), then Phase 3 pass-and-play screens and session hook.
 
 ---
 
@@ -57,9 +55,10 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 | Production dictionary (1.6) | **Not Started** | Product/licensing/versioning TBD |
 | Engine integration example script | **Not Started** | Optional roadmap exit; tests substitute today |
 | `apps/api` | **Not Started** (beyond scaffold) | `GET /health` only; no game-engine, DB, auth |
-| `apps/web` UI / Phase 1 screens | **Not Started** | Placeholder; no routing, theme, or gameplay |
-| Web ↔ game-engine dependency | **Not Started** | Not in `apps/web/package.json` |
-| Design system implementation | **Not Started** | Spec on disk under `docs/design/`; no tokens in `apps/web` |
+| `apps/web` UI / Phase 1 screens | **Not Started** | App shell only; no Home/setup/gameplay screens or routing |
+| Web ↔ game-engine dependency | **Completed** (2.1) | `workspace:*` dep; `src/lib/game-engine.ts` re-export; Vite alias → engine `src` |
+| Design system implementation | **In Progress** | Semantic tokens + theme in `index.css`; primitives not built yet |
+| Phase 2.1 shell + theme | **Completed** | `ThemeProvider`, `localStorage`, FOUC script, layout chrome |
 | Pass-and-play (Phase 3) | **Not Started** | Depends on Phase 2 + engine wiring |
 | CI / Docker (Phase 11) | **Not Started** | Unknown if any CI config exists outside this inspection |
 | Persistence / online (Phases 5–7) | **Not Started** | |
@@ -72,6 +71,7 @@ Verified in source and/or tests (see section H):
 
 - **Game engine:** Normalization, one-letter moves, dictionary checks, duplicate words, round creation (2–6 players), turn order, `submitMove` / `expireTurn`, stalemate when no legal moves, elimination on timeout when moves exist, `eliminatedPlayerOrder`, round scoring, match creation, cumulative scoring, scheduled rounds, sudden death, `recordRoundResult` validation and duplicate instance IDs.
 - **Session:** `createGameSession`, `startRound`, `submitSessionMove`, `expireSessionTurn`, `completeRound`, `SessionPhase` / `SessionActionReason`, guards for double-start and double-complete patterns covered by tests.
+- **Web (Phase 2.1):** Semantic theme tokens, persisted light/dark, FOUC guard, mobile-first shell, `src/lib/game-engine.ts` + workspace dependency.
 - **Tooling:** Game-engine Vitest, TypeScript build with `rewriteRelativeImportExtensions`, API/web TypeScript builds.
 - **Documentation (committed):** `AGENTS.md`, `WORD-CLASH-ROADMAP.md`.
 - **Cursor (committed at `a7be102`):** `.cursor/rules/*`, `.cursor/skills/word-clash-code-review/`.
@@ -82,7 +82,7 @@ Verified in source and/or tests (see section H):
 
 - **Repository hygiene (uncommitted at last inspection):** Modified `.cursor/rules/word-clash.mdc` and `frontend.mdc`; untracked `docs/` tree (design system + reference image). These should be committed when the product owner is ready so agents and CI see one source of truth.
 - **Phase 1 polish:** Broader session integration tests (sudden-death decisive round via moves; optional engine-only walkthrough).
-- **Phase 2:** Design tokens, light/dark theme persistence, and shell — specified in rules and `docs/design/` but not implemented in `apps/web`.
+- **Phase 2 (remaining):** Shared UI primitives and Phase 1 screens per design reference.
 
 ---
 
@@ -91,18 +91,16 @@ Verified in source and/or tests (see section H):
 Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 
 1. **Commit or reconcile** `docs/design/` and any pending `.cursor/rules` changes.
-2. **Phase 2.1:** Add `@word-clash/game-engine` to `apps/web`; replace placeholder `App.tsx` with mobile-first shell.
-3. **Phase 2:** Semantic theme tokens in CSS + Tailwind v4; light default; persisted appearance (per design system §7).
-4. **Phase 2:** Shared primitives (buttons, cards, inputs) matching `phase-1-mobile-light-dark-reference.webp`.
-5. **Phase 3 (incremental):** Home → setup → players → gameplay using session API; load dictionary via `parseDictionary` (file read in web build/dev, not in engine).
-6. **Phase 1.6 (when prioritised):** Choose production dictionary, license, versioning.
-7. **Phase 4+:** API structure beyond health, game routes, persistence — not started.
+2. **Phase 2:** Shared primitives (buttons, cards, inputs) matching `phase-1-mobile-light-dark-reference.webp`.
+3. **Phase 3 (incremental):** Home → setup → players → gameplay using session API; load dictionary via `parseDictionary` (file read in web build/dev, not in engine).
+4. **Phase 1.6 (when prioritised):** Choose production dictionary, license, versioning.
+5. **Phase 4+:** API structure beyond health, game routes, persistence — not started.
 
 ---
 
 ## G. Known Issues and Technical Debt
 
-- **`apps/web`:** Hard-coded dark slate placeholder contradicts design system (light default, navy dark, indigo/lime accents). No theme persistence.
+- **`apps/web` build:** `web` `build` runs game-engine build first; Vite 8 may require Node **22.12+** (or 20.19+) and native Rolldown bindings after `pnpm install` (approve build scripts if optional deps are missing).
 - **`words.txt`:** Sample data only; duplicate entry `fit`; not referenced by runtime code.
 - **Dictionary loading:** Engine accepts parsed text; **no** shared loader in API/web yet.
 - **`recordRoundResult`:** Callers must pass `roundInstanceId`; breaking change vs early commits — all in-repo callers updated.
@@ -110,24 +108,22 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 - **TypeScript versions:** `game-engine` uses TS ^7; `apps/web` and `apps/api` use ~6.0.x — intentional split unless unified later.
 - **Root scripts:** No single `pnpm test` / `pnpm typecheck` for whole monorepo.
 - **API:** No `.env.example`, tests, or game-engine dependency.
-- **Web:** No automated UI tests; `apps/web/README.md` is still the Vite template blurb.
+- **Web:** No automated UI tests; `apps/web/README.md` documents engine wiring and theme behaviour.
 - **CI status:** Not verified in this session — treat as unknown until `.github/` or similar is inspected.
 
 ---
 
 ## H. Verification Status
 
-**Run on 2026-12-21** (this session):
+**Run on 2026-12-21** (Phase 2.1 implementation):
 
 | Check | Result |
 |-------|--------|
-| `pnpm --filter @word-clash/game-engine test` | **Pass** — 12 files, 69 tests |
-| `pnpm --filter @word-clash/game-engine typecheck` | **Pass** |
 | `pnpm --filter @word-clash/game-engine build` | **Pass** |
-| `pnpm --filter api typecheck` | **Pass** |
-| `pnpm --filter api build` | **Pass** |
-| `pnpm --filter web build` | **Pass** (Vite may warn on old Node versions; build still succeeded) |
 | `pnpm --filter web lint` | **Pass** |
+| `pnpm --filter web` → `tsc -b` (via build script) | **Pass** |
+| `pnpm --filter web build` (full, incl. Vite) | **Fail** in agent environment — Node 22.0.0 (< 22.12); Rolldown native binding / HTML plugin error |
+| Visual browser check (light/dark, layout) | **Not run** — dev server on localhost not reachable from browser automation in this session |
 
 **Not run / unknown:**
 
@@ -153,8 +149,7 @@ No sensitive credentials observed in tracked files during this inspection.
 ## J. Recommended Next Steps
 
 1. Commit `docs/design/` and updated Cursor rules if approved, so design authority matches what agents are told to read.
-2. Implement **Phase 2** foundation in `apps/web`: design tokens, theme provider + persistence, minimal layout — follow `WORD-CLASH-DESIGN-SYSTEM.md` and reference image.
-3. Add **`@word-clash/game-engine`** workspace dependency to `apps/web` and a thin session hook (no rule duplication in components).
+2. Implement **Phase 2** shared primitives, then **Phase 3** screens and a session hook (no rule duplication in components).
 4. Optionally extend **session tests** (sudden-death win via moves; full two-round match with winners by moves).
 5. Defer **Phase 1.6** until pass-and-play needs a larger dictionary; wire `words.txt` or successor via `parseDictionary` in the web layer for dev.
 

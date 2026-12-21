@@ -1,0 +1,30 @@
+import {useCallback, useEffect, useMemo, useState, type ReactNode} from 'react';
+import {ThemeContext} from './ThemeContext.ts';
+import {
+  applyThemeClass,
+  persistTheme,
+  resolveInitialTheme,
+  type Theme,
+} from './theme.ts';
+
+export function ThemeProvider({children}: {children: ReactNode}) {
+  const [theme, setThemeState] = useState<Theme>(() => resolveInitialTheme());
+
+  useEffect(() => {
+    applyThemeClass(theme);
+  }, [theme]);
+
+  const setTheme = useCallback((next: Theme) => {
+    persistTheme(next);
+    setThemeState(next);
+  }, []);
+
+  const value = useMemo(
+    () => ({theme, setTheme}),
+    [theme, setTheme],
+  );
+
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
+}
