@@ -7,6 +7,8 @@ alwaysApply: true
 
 For substantial tasks, read the root `AGENTS.md` and `WORD-CLASH-ROADMAP.md`. Treat the repository (source code, tests, configuration, and Git history) as the source of truth—not roadmap checkboxes or previous conversations.
 
+For frontend UI work, also follow `docs/design/WORD-CLASH-DESIGN-SYSTEM.md` and inspect the visual reference at `docs/design/references/phase-1-mobile-light-dark-reference.webp`. These are the authoritative visual direction for Word Clash.
+
 ## Architecture
 
 - Deterministic game rules belong in `packages/game-engine`. Do not duplicate validation, scoring, or match/round logic in React or Express.
@@ -26,10 +28,11 @@ For substantial tasks, read the root `AGENTS.md` and `WORD-CLASH-ROADMAP.md`. Tr
 ## Before Making Changes
 
 - Inspect relevant files and existing implementations before modifying them.
-- Verify implementation status before building on previous work.
+- Verify implementation status before building on prior steps.
 - Understand existing patterns and dependencies before introducing new ones.
 - Do not rewrite working implementations without a clear technical reason.
 - Preserve existing user changes. Never overwrite or discard unrelated work.
+- For frontend UI changes, inspect the applicable screen in the design reference before implementation. Do not treat the reference as loose inspiration or independently redesign established screens.
 
 ## Verification
 
@@ -47,7 +50,9 @@ For frontend and API changes, run their relevant tests, typechecks, and builds w
 
 For cross-package changes, verify every affected package.
 
-Game-engine tests run from `src/**/*.test.ts` only (`vitest.config.ts`). Local `dist/` output must not be treated as test source.
+Game-engine tests run from `src/**/*.test.ts` only (`vitest.config.ts`). Local `dist/` must not be treated as a test source.
+
+For frontend UI changes, inspect the rendered result against the relevant reference. Verify light and dark themes and relevant responsive sizes where the environment permits. Report visual checks that could not be performed; do not claim visual compliance based only on source inspection.
 
 Report checks that were not run and explain why.
 
@@ -55,8 +60,8 @@ Report checks that were not run and explain why.
 
 - Prefer small, focused, reviewable diffs.
 - Review the final diff and ensure unrelated files have not been modified.
-- Create Git commits only when the user explicitly asks.
-- Never perform destructive Git operations or discard existing changes without explicit permission.
+- Create git commits only when the user explicitly asks.
+- Never perform destructive git operations or discard unrelated work without explicit permission.
 
 ## Completion Report
 
@@ -65,7 +70,7 @@ For every substantial task, conclude with a concise completion report containing
 1. **Applicable rules:** Identify the global and scoped project rules relevant to the task.
 2. **Implementation:** Summarize what was changed and which files were affected.
 3. **Compliance:** Confirm whether the implementation follows the applicable rules. Explicitly disclose any deviations.
-4. **Verification:** List the tests, typechecks, and builds executed, including whether they passed or failed.
+4. **Verification:** List the tests, typechecks, builds, and visual checks actually executed, including their results.
 5. **Outstanding issues:** Identify unresolved problems, assumptions, skipped checks, or follow-up work.
 
 Do not claim that a rule was followed merely because it was available in context. Base compliance claims on the actual implementation and verification performed.

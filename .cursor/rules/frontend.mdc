@@ -6,9 +6,50 @@ alwaysApply: false
 
 # Word Clash Frontend Rules
 
-Follow the root `AGENTS.md`. Inspect existing patterns before introducing new ones.
+Follow the root `AGENTS.md` and `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`. Inspect existing patterns before introducing new ones.
+
+## Visual reference and design-system compliance
+
+The image at `docs/design/references/phase-1-mobile-light-dark-reference.webp` is the authoritative visual reference for the Phase 1 Word Clash screens. It is a specification to follow, not loose inspiration.
+
+Before implementing or materially changing a screen:
+
+- Read `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`.
+- Open and inspect the relevant part of the reference image; do not rely only on its filename or the written summary.
+- Inspect existing pages, shared components, Tailwind setup, design tokens, and theme implementation.
+- Reuse established components and patterns where appropriate.
+- Follow product requirements and game-engine behaviour. Sample names, scores, words, and settings shown in the reference are illustrative UI content, not authoritative game rules.
+
+Match the reference's visual identity and hierarchy: screen composition, typography, spacing, colour roles, component shapes, and interaction patterns. Do not independently redesign screens or introduce a different visual direction.
+
+If a screen has no direct reference, use the closest established screen and shared component patterns. Do not invent a substantially different design. If product requirements require a visual deviation, keep it minimal and explain it.
+
+## Themes and responsive design
+
+- Support light and dark themes throughout the entire application, not only gameplay.
+- Light theme is the default unless the user explicitly chooses otherwise.
+- Theme preference must persist across navigation and application restarts.
+- A theme change should apply globally without requiring a page reload.
+- Use shared semantic theme tokens/CSS variables; avoid hard-coded theme-specific colours in component markup.
+- Preserve the reference's indigo-purple primary actions and lime gameplay accent in both themes.
+- Dark mode should use deep navy and lighter navy surfaces, not pure black.
+- Build mobile-first and verify narrow and large viewports.
+- Adapt larger layouts deliberately; do not simply stretch a mobile layout or invent desktop designs that contradict the reference.
+- Keep gameplay-critical information and actions prominent. Prevent horizontal overflow and inaccessible controls.
+
+## Tailwind CSS
+
+- Use the existing Tailwind CSS v4 setup and established design tokens.
+- Use Tailwind utilities for normal layout, spacing, typography, borders, radii, shadows, and responsive behaviour.
+- Use semantic CSS variables/design tokens for theme-dependent values, integrated with the project's existing Tailwind setup.
+- Follow one consistent dark-mode strategy already established by the project. Do not mix theme mechanisms or add ad hoc theme checks.
+- Avoid arbitrary values when an existing token or utility is appropriate.
+- Do not use inline styles for values that belong in the design system.
+- Do not introduce another styling framework, component-library theme, or Tailwind reconfiguration without a clear requirement.
+- Do not add dependencies solely to compose class names or implement theming when existing project utilities suffice.
 
 ## TypeScript
+
 - All application source must be TypeScript: `.ts` for modules and `.tsx` for React components. Do not add `.js` or `.jsx` source files.
 - Use strict, explicit types at component, state, and API boundaries. Avoid `any`; use `unknown` and narrow it.
 - Avoid assertions that silence errors. Model the data correctly instead.
@@ -16,6 +57,7 @@ Follow the root `AGENTS.md`. Inspect existing patterns before introducing new on
 - Reuse domain types from `@word-clash/game-engine`; do not redefine them in the UI.
 
 ## Components and composition
+
 - Keep components focused and give each a clear responsibility.
 - Prefer composition and reusable components when they improve clarity or remove meaningful duplication.
 - Do not split components or create abstractions solely to reduce line count.
@@ -23,6 +65,7 @@ Follow the root `AGENTS.md`. Inspect existing patterns before introducing new on
 - Keep game rules, scoring, turn decisions, and move validation out of components. Use the shared engine.
 
 ## React state and effects
+
 - Keep state close to where it is used. Avoid duplicated state; derive values when possible.
 - Keep rendering pure and do not mutate props, state, or shared objects.
 - Follow the Rules of Hooks.
@@ -32,6 +75,7 @@ Follow the root `AGENTS.md`. Inspect existing patterns before introducing new on
 - Do not add `useMemo`, `useCallback`, or `React.memo` by default. Optimize when there is a measured or clear performance reason.
 
 ## API communication
+
 - Follow the existing API client and data-fetching conventions; do not create competing clients.
 - Treat network data as untrusted at runtime; TypeScript types do not validate JSON.
 - Represent loading, success, empty, and error states deliberately.
@@ -40,20 +84,23 @@ Follow the root `AGENTS.md`. Inspect existing patterns before introducing new on
 - Never expose server secrets or privileged configuration in frontend code.
 
 ## Styling and accessibility
-- Use the existing Tailwind CSS v4 setup and established design tokens.
-- Build mobile-first and verify narrow and large viewports.
-- Support light and dark themes consistently. Prefer semantic theme tokens over hard-coded colors.
+
 - Prefer semantic HTML. Interactive controls need accessible names, keyboard support, and visible focus states.
 - Associate form labels and validation feedback with inputs. Do not communicate status through color alone.
 - Respect reduced-motion preferences for non-essential animation.
+- Implement hover, pressed, focus-visible, disabled, loading, empty, and error states where relevant.
+- Ensure readable contrast in both themes and use appropriate touch target sizes.
 
 ## Tests and performance
-- Test meaningful user-visible behavior, forms, game interactions, and error states.
+
+- Test meaningful user-visible behavior, forms, game interactions, theme switching, persistence, and error states.
 - Avoid unnecessary renders, repeated requests, and expensive render-time work.
 - Do not add caching, memoization, virtualization, or complex state libraries without a concrete need.
 - Run relevant tests, type checks, and builds. Report only checks actually run.
+- Before declaring a UI task complete, inspect the rendered result against the relevant reference in both themes and at relevant viewport sizes where possible. Report any visual deviations and checks that could not be performed.
 
 ## Change discipline
+
 - Make the smallest coherent change that meets the requirement.
 - Avoid unrelated refactors and dependencies unless justified.
 - Preserve existing behavior unless the task explicitly changes it.
