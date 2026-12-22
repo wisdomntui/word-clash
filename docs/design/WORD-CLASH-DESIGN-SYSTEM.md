@@ -34,9 +34,9 @@ Before implementing or materially changing a screen, check the registry below an
 | Game Setup | `references/game-setup-light-dark.webp` | Available |
 | Player Setup | `references/player-setup-light-dark.webp` | Available |
 | Gameplay | `references/gameplay-light-dark.webp` | Available |
-| Round Result | `references/round-result-light-dark.webp` | Pending |
-| Match Result | `references/match-result-light-dark.webp` | Pending |
-| Settings | `references/settings-light-dark.webp` | Pending |
+| Round Result | `references/round-result-light-dark.webp` | Available |
+| Match Result | `references/match-result-light-dark.webp` | Available |
+| Settings | `references/settings-light-dark.webp` | Available |
 
 The overview image is `references/product-overview.webp`. Use it only for overall product context and for screens that do not yet have an individual reference. Once an individual reference becomes available, use that image as the screen's visual source of truth.
 
