@@ -1,5 +1,7 @@
 export {
+  MatchStatus,
   Reason,
+  RoundEndReason,
   RoundStatus,
   SessionActionReason,
   SessionPhase,

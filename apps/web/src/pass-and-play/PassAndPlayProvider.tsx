@@ -1,25 +1,42 @@
 import {useRef, useState, type ReactNode} from 'react';
 import {
+  RoundStatus,
   SessionPhase,
+  completeRound,
   createGameSession,
+  expireSessionTurn,
   isDictionaryWord,
   startRound,
+  submitSessionMove,
   type GameSession,
+  type RoundState,
   type WordDictionary,
 } from '../lib/game-engine.ts';
 import {loadDictionary} from '../lib/load-dictionary.ts';
 import {
   PassAndPlayContext,
   type DictionaryStatus,
+  type RoundActionOutcome,
   type StartRoundOutcome,
 } from './PassAndPlayContext.ts';
-import {startingWordErrorMessage} from './session-messages.ts';
+import {moveErrorMessage, startingWordErrorMessage} from './session-messages.ts';
 import type {PassAndPlaySetup} from './setup-types.ts';
 import {usePassAndPlaySetup} from './usePassAndPlaySetup.ts';
+import type {WordHistoryEntry} from './word-history.ts';
 
 type DictionaryState =
   | {status: 'ready'; dictionary: WordDictionary; error: null}
   | {status: 'error'; dictionary: null; error: string};
+
+type PausedTurn = {
+  turnKey: string;
+  remainingMs: number;
+};
+
+type HistoryClock = {
+  pausedAccumulatedMs: number;
+  pauseStartedAtMs: number | null;
+};
 
 function readDictionary(): DictionaryState {
   try {
@@ -43,12 +60,29 @@ function createSessionFromSetup(setup: PassAndPlaySetup): GameSession {
   });
 }
 
+function nextPathForSession(
+  session: GameSession,
+): '/round-result' | '/match-result' {
+  return session.phase === SessionPhase.MatchComplete
+    ? '/match-result'
+    : '/round-result';
+}
+
 export function PassAndPlayProvider({children}: {children: ReactNode}) {
   const {setup, setupConfirmed} = usePassAndPlaySetup();
   const [dictionaryState] = useState<DictionaryState>(readDictionary);
   const [session, setSession] = useState<GameSession | null>(null);
+  const [wordHistory, setWordHistory] = useState<WordHistoryEntry[]>([]);
+  const [lastCompletedRound, setLastCompletedRound] =
+    useState<RoundState | null>(null);
   const sessionRef = useRef<GameSession | null>(null);
   const roundStartInFlight = useRef(false);
+  const roundActionInFlight = useRef(false);
+  const pausedTurnRef = useRef<PausedTurn | null>(null);
+  const historyClockRef = useRef<HistoryClock>({
+    pausedAccumulatedMs: 0,
+    pauseStartedAtMs: null,
+  });
 
   const dictionaryStatus: DictionaryStatus = dictionaryState.status;
 
@@ -57,12 +91,55 @@ export function PassAndPlayProvider({children}: {children: ReactNode}) {
     setSession(next);
   }
 
+  function clearTurnClock() {
+    pausedTurnRef.current = null;
+  }
+
+  function resetHistoryClock() {
+    historyClockRef.current = {
+      pausedAccumulatedMs: 0,
+      pauseStartedAtMs: null,
+    };
+  }
+
+  function pauseHistoryClock() {
+    if (historyClockRef.current.pauseStartedAtMs == null) {
+      historyClockRef.current.pauseStartedAtMs = Date.now();
+    }
+  }
+
+  function resumeHistoryClock() {
+    const pauseStartedAtMs = historyClockRef.current.pauseStartedAtMs;
+    if (pauseStartedAtMs == null) {
+      return;
+    }
+    historyClockRef.current.pausedAccumulatedMs += Date.now() - pauseStartedAtMs;
+    historyClockRef.current.pauseStartedAtMs = null;
+  }
+
+  function historyNowMs() {
+    const {pausedAccumulatedMs, pauseStartedAtMs} = historyClockRef.current;
+    const pausedForMs =
+      pauseStartedAtMs == null ? 0 : Date.now() - pauseStartedAtMs;
+    return Date.now() - pausedAccumulatedMs - pausedForMs;
+  }
+
   function beginMatch() {
+    roundActionInFlight.current = false;
+    clearTurnClock();
+    resetHistoryClock();
+    setWordHistory([]);
+    setLastCompletedRound(null);
     replaceSession(createSessionFromSetup(setup));
   }
 
   function abandonMatch() {
     roundStartInFlight.current = false;
+    roundActionInFlight.current = false;
+    clearTurnClock();
+    resetHistoryClock();
+    setWordHistory([]);
+    setLastCompletedRound(null);
     replaceSession(null);
   }
 
@@ -99,7 +176,19 @@ export function PassAndPlayProvider({children}: {children: ReactNode}) {
         return {ok: false, message: startingWordErrorMessage(result.reason)};
       }
 
+      const startedWord = result.session.currentRound?.currentWord ?? word;
       replaceSession(result.session);
+      clearTurnClock();
+      resetHistoryClock();
+      setLastCompletedRound(null);
+      setWordHistory([
+        {
+          word: startedWord,
+          playerId: null,
+          playerName: null,
+          playedAtMs: Date.now(),
+        },
+      ]);
       return {ok: true};
     } catch {
       // createRound currently throws when the starting word is not in the dictionary.
@@ -113,14 +202,178 @@ export function PassAndPlayProvider({children}: {children: ReactNode}) {
     }
   }
 
+  function finishCompletedRound(
+    nextSession: GameSession,
+    completedRound: RoundState,
+  ): RoundActionOutcome {
+    const recorded = completeRound(nextSession);
+    if (!recorded.accepted) {
+      replaceSession(nextSession);
+      setLastCompletedRound(completedRound);
+      return {ok: false, message: 'The round could not be finished.'};
+    }
+
+    replaceSession(recorded.session);
+    setLastCompletedRound(completedRound);
+    clearTurnClock();
+    return {
+      ok: true,
+      roundCompleted: true,
+      nextPath: nextPathForSession(recorded.session),
+    };
+  }
+
+  function applyRoundSession(
+    nextSession: GameSession,
+    historyEntry?: WordHistoryEntry,
+  ): RoundActionOutcome {
+    const round = nextSession.currentRound;
+    if (historyEntry) {
+      setWordHistory((current) => [...current, historyEntry]);
+    }
+
+    if (round?.status === RoundStatus.Completed) {
+      return finishCompletedRound(nextSession, round);
+    }
+
+    replaceSession(nextSession);
+    clearTurnClock();
+    return {ok: true, roundCompleted: false};
+  }
+
+  function submitMove(nextWord: string): RoundActionOutcome {
+    if (roundActionInFlight.current) {
+      return {ok: false, message: 'A move is already being submitted.'};
+    }
+
+    if (dictionaryState.status !== 'ready') {
+      return {ok: false, message: dictionaryState.error};
+    }
+
+    const current = sessionRef.current;
+    const round = current?.currentRound;
+    if (!current || current.phase !== SessionPhase.RoundActive || !round) {
+      return {ok: false, message: 'There is no active round.'};
+    }
+
+    const activePlayer = round.players[round.activePlayerIndex];
+    if (!activePlayer) {
+      return {ok: false, message: 'The active player could not be found.'};
+    }
+
+    const word = nextWord.trim();
+    if (word.length === 0) {
+      return {ok: false, message: 'Enter a word.'};
+    }
+
+    roundActionInFlight.current = true;
+    try {
+      const result = submitSessionMove(
+        current,
+        activePlayer.id,
+        word,
+        dictionaryState.dictionary,
+      );
+      if (!result.accepted) {
+        return {ok: false, message: moveErrorMessage(result.reason)};
+      }
+
+      const playedWord = result.session.currentRound?.currentWord ?? word;
+      return applyRoundSession(result.session, {
+        word: playedWord,
+        playerId: activePlayer.id,
+        playerName: activePlayer.name,
+        playedAtMs: Date.now(),
+      });
+    } finally {
+      roundActionInFlight.current = false;
+    }
+  }
+
+  function expireTurn(): RoundActionOutcome {
+    if (roundActionInFlight.current) {
+      return {ok: false, message: 'A move is already being submitted.'};
+    }
+
+    if (dictionaryState.status !== 'ready') {
+      return {ok: false, message: dictionaryState.error};
+    }
+
+    const current = sessionRef.current;
+    if (
+      !current ||
+      current.phase !== SessionPhase.RoundActive ||
+      !current.currentRound
+    ) {
+      return {ok: false, message: 'There is no active round.'};
+    }
+
+    roundActionInFlight.current = true;
+    try {
+      const result = expireSessionTurn(current, dictionaryState.dictionary);
+      if (!result.accepted) {
+        return {ok: false, message: moveErrorMessage(result.reason)};
+      }
+
+      return applyRoundSession(result.session);
+    } finally {
+      roundActionInFlight.current = false;
+    }
+  }
+
+  function recordCompletedRound(): RoundActionOutcome {
+    if (roundActionInFlight.current) {
+      return {ok: false, message: 'A move is already being submitted.'};
+    }
+
+    const current = sessionRef.current;
+    const round = current?.currentRound;
+    if (!current || current.phase !== SessionPhase.RoundActive || !round) {
+      return {ok: false, message: 'There is no completed round to record.'};
+    }
+
+    if (round.status !== RoundStatus.Completed) {
+      return {ok: false, message: 'This round is still in progress.'};
+    }
+
+    roundActionInFlight.current = true;
+    try {
+      return finishCompletedRound(current, round);
+    } finally {
+      roundActionInFlight.current = false;
+    }
+  }
+
+  function savePausedTurn(turnKey: string, remainingMs: number) {
+    pausedTurnRef.current = {turnKey, remainingMs};
+  }
+
+  function peekPausedTurn(turnKey: string): number | null {
+    const paused = pausedTurnRef.current;
+    if (!paused || paused.turnKey !== turnKey) {
+      return null;
+    }
+    return paused.remainingMs;
+  }
+
   const value = {
     dictionaryStatus,
     dictionaryError: dictionaryState.error,
     dictionary: dictionaryState.dictionary,
     session,
+    wordHistory,
+    lastCompletedRound,
     beginMatch,
     abandonMatch,
     startRoundWithWord,
+    submitMove,
+    expireTurn,
+    recordCompletedRound,
+    savePausedTurn,
+    peekPausedTurn,
+    pauseHistoryClock,
+    resumeHistoryClock,
+    historyNowMs,
   };
 
   return (

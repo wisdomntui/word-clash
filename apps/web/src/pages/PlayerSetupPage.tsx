@@ -6,19 +6,11 @@ import {CloseIcon, PlusIcon} from '../components/setup/SetupIcons.tsx';
 import {SetupScreenHeader} from '../components/setup/SetupScreenHeader.tsx';
 import {classNames} from '../lib/classNames.ts';
 import {AppLayout} from '../layout/AppLayout.tsx';
+import {playerAvatarTone} from '../pass-and-play/player-tones.ts';
 import {validatePlayerSetup} from '../pass-and-play/setup-validation.ts';
 import {usePassAndPlay} from '../pass-and-play/usePassAndPlay.ts';
 import {usePassAndPlaySetup} from '../pass-and-play/usePassAndPlaySetup.ts';
 import {MAX_PLAYERS, MIN_PLAYERS} from '../pass-and-play/setup-types.ts';
-
-const avatarTones = [
-  'bg-primary/15 text-primary',
-  'bg-warning/15 text-warning',
-  'bg-accent/20 text-text',
-  'bg-success/15 text-success',
-  'bg-danger/15 text-danger',
-  'bg-surface-muted text-text',
-] as const;
 
 export function PlayerSetupPage() {
   const navigate = useNavigate();
@@ -61,7 +53,7 @@ export function PlayerSetupPage() {
               <div className="flex min-h-14 items-center gap-3 rounded-lg bg-surface px-3 py-2 shadow-sm">
                 <Avatar
                   name={player.name}
-                  colorClassName={avatarTones[index % avatarTones.length]}
+                  colorClassName={playerAvatarTone(index)}
                 />
                 <label className="sr-only" htmlFor={inputId}>
                   Player {index + 1} name
