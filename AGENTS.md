@@ -221,6 +221,21 @@ post-completion operations.
 -   Keep `pnpm-lock.yaml` in sync with dependency changes and commit it
     when changed.
 
+### Change and commit size limits
+
+-   Keep implementation changes focused and avoid modifying unrelated
+    files.
+-   A single Git commit must contain no more than **12 files**.
+-   Before committing, inspect the staged file list and confirm that it
+    contains 12 files or fewer.
+-   If a task requires changes to more than 12 files, split the work
+    into logically independent, reviewable commits, each containing no
+    more than 12 files.
+-   Do not omit necessary changes, combine unrelated work, or weaken
+    tests simply to meet the limit.
+-   The 12-file limit applies to each commit, not to the total number of
+    files a task may need to change.
+
 Suggested completion sequence:
 
 ``` bash
@@ -228,6 +243,7 @@ git status --short
 git diff
 git add <only-the-files-for-this-step>
 git diff --cached
+# Confirm that the staged file count is 12 or fewer.
 git commit -m "type: concise description"
 git status --short
 ```

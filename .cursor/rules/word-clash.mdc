@@ -60,8 +60,11 @@ Report checks that were not run and explain why.
 
 - Prefer small, focused, reviewable diffs.
 - Review the final diff and ensure unrelated files have not been modified.
-- Create git commits only when the user explicitly asks.
-- Never perform destructive git operations or discard unrelated work without explicit permission.
+- A single Git commit must contain no more than **12 files**.
+- If more than 12 files need to be committed, split the work into logically independent, reviewable commits of 12 files or fewer. Do not omit necessary changes just to meet the limit.
+- Before committing, inspect the staged file list and verify the count is 12 or fewer.
+- Follow the root `AGENTS.md` for whether a commit should be created and when. Do not let this rule override a more specific user instruction.
+- Never perform destructive Git operations or discard unrelated work without explicit permission.
 
 ## Completion Report
 
