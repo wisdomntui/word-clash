@@ -7,7 +7,7 @@
  * the reference image does not specify exact hex codes.
  *
  * Light: pale cool grey background, white surfaces, indigo primary, lime accent.
- * Dark: deep navy (not pure black), lighter navy surfaces, same accent family.
+ * Dark: deep navy (not pure black), lighter navy surfaces, same primary and accent family.
  */
 
 :root {
@@ -17,8 +17,8 @@
   --text: #0f172a;
   --text-muted: #64748b;
   --border: #dce1eb;
-  --primary: #5b4fd9;
-  --primary-hover: #4a3fc4;
+  --primary: #5d33f0;
+  --primary-hover: #4f2ad4;
   --accent: #84cc16;
   --success: #16a34a;
   --warning: #d97706;
@@ -36,8 +36,8 @@
   --text: #f1f5f9;
   --text-muted: #94a3b8;
   --border: #334766;
-  --primary: #7c6ef0;
-  --primary-hover: #9185f5;
+  --primary: #5d33f0;
+  --primary-hover: #4f2ad4;
   --accent: #a3e635;
   --success: #4ade80;
   --warning: #fbbf24;

@@ -1,5 +1,6 @@
 import type {ButtonHTMLAttributes, ReactNode} from 'react';
 import {classNames} from '../lib/classNames.ts';
+import {buttonSurfaceClassName} from './buttonStyles.ts';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'submit';
 
@@ -9,15 +10,6 @@ export type ButtonProps = {
   loading?: boolean;
   children: ReactNode;
 } & ButtonHTMLAttributes<HTMLButtonElement>;
-
-const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    'bg-primary text-white hover:bg-primary-hover active:bg-primary-hover',
-  secondary:
-    'border border-border bg-surface text-text hover:bg-surface-muted active:bg-surface-muted',
-  submit:
-    'bg-accent text-text hover:brightness-95 active:brightness-90',
-};
 
 export function Button({
   variant = 'primary',
@@ -37,13 +29,8 @@ export function Button({
       disabled={isDisabled}
       aria-busy={loading || undefined}
       className={classNames(
-        'inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold',
-        'transition-[background-color,filter] motion-reduce:transition-none',
-        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        buttonSurfaceClassName({variant, fullWidth, className}),
         'disabled:pointer-events-none disabled:opacity-50',
-        variantClasses[variant],
-        fullWidth && 'w-full',
-        className,
       )}
       {...rest}
     >

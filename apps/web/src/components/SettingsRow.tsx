@@ -17,7 +17,7 @@ export function SettingsRow({
   const content = (
     <>
       <span className="text-sm font-medium text-text">{label}</span>
-      <span className="shrink-0 text-sm text-text-muted">{trailing}</span>
+      <span className="shrink-0">{trailing}</span>
     </>
   );
 

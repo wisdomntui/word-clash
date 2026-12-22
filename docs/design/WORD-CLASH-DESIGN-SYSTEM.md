@@ -1,11 +1,11 @@
 # Word Clash Design System
 
 **Status:** Authoritative visual specification  
-**Primary reference:** `references/phase-1-mobile-light-dark-reference.webp`  
+**Product overview:** `references/product-overview.webp`  
 **Frontend styling:** Tailwind CSS  
 **Scope:** Phase 1 pass-and-play experience and shared application UI
 
-This document and the accompanying reference image are the source of truth for Word Clash's visual design. The image is a visual specification, not loose inspiration. Implementations should reproduce its visual language and screen composition as closely as the product's actual requirements allow. Do not independently redesign screens.
+This document defines shared visual rules. Individual screen images are the authoritative visual specifications for their respective screens; the product overview provides context only. Implementations should reproduce the applicable screen reference as closely as the product's actual requirements allow. Do not independently redesign screens.
 
 ## 1. Design principles
 
@@ -17,23 +17,32 @@ This document and the accompanying reference image are the source of truth for W
 - **Restrained decoration:** Use the reference's soft decorative shapes, subtle surfaces, and limited celebratory confetti only where appropriate. Avoid visual noise, excessive gradients, glow effects, and pure-black backgrounds.
 - **Accessible interaction:** Preserve readable contrast, visible focus, clear disabled/loading states, and usable touch targets.
 
-## 2. Reference image and screen map
+## 2. Screen references and authority
 
-Inspect `references/phase-1-mobile-light-dark-reference.webp` before implementing or materially changing a Phase 1 screen. It contains paired light- and dark-theme examples for:
+Reference images are stored directly in `docs/design/references/` using a flat directory structure.
 
-| Screen | Reference location | Main visual elements |
+**Authority order**
+1. **Individual screen reference:** authoritative visual specification for that screen. It takes precedence over the product overview.
+2. **This design-system document:** shared rules for colours, typography, spacing, components, themes, accessibility and responsive behaviour.
+3. **Product overview:** general product context only. It must not override or reinterpret an available individual screen reference.
+
+Before implementing or materially changing a screen, check the registry below and inspect its individual image if its status is Available. Do not rely on the filename alone.
+
+| Screen | Reference file | Status |
 |---|---|---|
-| Home | Top-left pair | Word Clash logo, short tagline, primary Play Now action, secondary Settings action, soft decorative background |
-| Game Setup | Top row, second pair | Play a Game heading, game mode row, round selector, turn-time selector, player-count row, primary Continue action |
-| Player Setup | Top row, third pair | Add Players heading, player rows with avatars and remove controls, Add Player action, Start Game action |
-| Gameplay | Top row, fourth pair | Round indicator, settings icon, player avatars, current-word letter tiles, circular countdown, turn instruction, word input, lime Submit button, word history |
-| Round Result | Bottom-left pair | Trophy, Round Complete heading, ranked players, points and elimination state, Next Round action |
-| Match Result | Bottom row, middle pair | Crown, winner celebration, final scores, Play Again and Back to Home actions |
-| Settings | Bottom-right pair | Settings heading, profile/settings rows, sound control, Appearance row showing selected theme, About row |
+| Home | `references/home-light-dark.webp` | Available |
+| Game Setup | `references/game-setup-light-dark.webp` | Pending |
+| Player Setup | `references/player-setup-light-dark.webp` | Pending |
+| Gameplay | `references/gameplay-light-dark.webp` | Pending |
+| Round Result | `references/round-result-light-dark.webp` | Pending |
+| Match Result | `references/match-result-light-dark.webp` | Pending |
+| Settings | `references/settings-light-dark.webp` | Pending |
 
-The reference image shows representative content and layout. Do not treat sample names, scores, round counts, player counts, or words in the image as authoritative game rules. Follow the product requirements and game engine for behaviour and data.
+The overview image is `references/product-overview.webp`. Use it only for overall product context and for screens that do not yet have an individual reference. Once an individual reference becomes available, use that image as the screen's visual source of truth.
 
-The current reference is a mobile screen sheet. It does not define every desktop layout. For screens without a desktop reference, adapt the same design system responsively; do not claim an unprovided desktop screenshot exists.
+The screen references show representative content and layout. Do not treat sample names, scores, round counts, player counts, or words in images as authoritative game rules. Follow product requirements and the game engine for behaviour and data.
+
+The supplied references are mobile designs. They do not define every desktop layout. Adapt the same design system responsively; do not claim an unprovided desktop screenshot exists.
 
 ## 3. Visual identity
 
@@ -166,7 +175,7 @@ Tailwind CSS is the required styling approach for `apps/web`.
 
 Before implementing a screen:
 - [ ] Read this document.
-- [ ] Inspect the relevant reference image.
+- [ ] Inspect the individual screen reference when its status is Available; otherwise consult the product overview and shared rules.
 - [ ] Inspect existing pages, shared components, tokens, and theme implementation.
 - [ ] Confirm the requested feature's behaviour from product requirements; do not infer game rules from sample screenshot content.
 

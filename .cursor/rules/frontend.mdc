@@ -10,12 +10,13 @@ Follow the root `AGENTS.md` and `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`. Inspe
 
 ## Visual reference and design-system compliance
 
-The image at `docs/design/references/phase-1-mobile-light-dark-reference.webp` is the authoritative visual reference for the Phase 1 Word Clash screens. It is a specification to follow, not loose inspiration.
+Individual screen images in `docs/design/references/` are the authoritative visual specifications for their respective screens. The `product-overview.webp` image provides overall product context only and must not override an available individual screen reference.
 
 Before implementing or materially changing a screen:
 
 - Read `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`.
-- Open and inspect the relevant part of the reference image; do not rely only on its filename or the written summary.
+- Check the screen-reference registry in `WORD-CLASH-DESIGN-SYSTEM.md` and open the matching individual image when its status is Available; do not rely only on its filename or written summary.
+- If the individual reference is Pending, use the product overview and shared design-system rules as guidance without inventing a different visual direction.
 - Inspect existing pages, shared components, Tailwind setup, design tokens, and theme implementation.
 - Reuse established components and patterns where appropriate.
 - Follow product requirements and game-engine behaviour. Sample names, scores, words, and settings shown in the reference are illustrative UI content, not authoritative game rules.

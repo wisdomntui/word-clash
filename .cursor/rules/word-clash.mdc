@@ -7,7 +7,7 @@ alwaysApply: true
 
 For substantial tasks, read the root `AGENTS.md` and `WORD-CLASH-ROADMAP.md`. Treat the repository (source code, tests, configuration, and Git history) as the source of truth—not roadmap checkboxes or previous conversations.
 
-For frontend UI work, also follow `docs/design/WORD-CLASH-DESIGN-SYSTEM.md` and inspect the visual reference at `docs/design/references/phase-1-mobile-light-dark-reference.webp`. These are the authoritative visual direction for Word Clash.
+For frontend UI work, follow `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`. Individual screen references in `docs/design/references/` are authoritative for their respective screens; `product-overview.webp` provides overall context only. Check the screen-reference registry and inspect the matching individual image before implementation. Do not substitute your own visual interpretation when an individual reference exists.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ For frontend UI work, also follow `docs/design/WORD-CLASH-DESIGN-SYSTEM.md` and 
 - Understand existing patterns and dependencies before introducing new ones.
 - Do not rewrite working implementations without a clear technical reason.
 - Preserve existing user changes. Never overwrite or discard unrelated work.
-- For frontend UI changes, inspect the applicable screen in the design reference before implementation. Do not treat the reference as loose inspiration or independently redesign established screens.
+- For frontend UI changes, inspect the applicable individual screen reference before implementation when available. Follow it closely; do not treat it as loose inspiration or independently redesign established screens. If the individual reference is Pending, use the product overview and shared design-system rules without inventing a new direction.
 
 ## Verification
 

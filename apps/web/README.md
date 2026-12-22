@@ -12,6 +12,8 @@ React + TypeScript + Vite frontend. Game rules live in `@word-clash/game-engine`
 
 From the repo root: `pnpm dev:web`
 
+Vite 8 uses Rolldown native optional bindings. Use Node **20.19+** or **22.12+**. If `vite` fails with “Cannot find native binding”, run `pnpm install` from the repo root (do not add a platform-specific `@rolldown/binding-*` package to `apps/web`).
+
 ## Game engine dependency
 
 - **TypeScript** resolves `@word-clash/game-engine` from the package **`dist/`** output. Run `pnpm --filter @word-clash/game-engine build` after engine changes (or use `pnpm build`, which builds the engine first).

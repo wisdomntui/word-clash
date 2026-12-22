@@ -1,6 +1,6 @@
 # Word Clash — Development Status
 
-**Last updated:** 2026-12-21 (Phase 2.2 shared UI primitives; verification runs on this date)
+**Last updated:** 2026-12-22 (Phase 3.1 Home + review fixes; visual Home compare still pending)
 
 This file records **implemented** progress so a new agent can continue without prior chat context. For rules, workflow, and product intent, see `AGENTS.md`. For the phased plan, see `WORD-CLASH-ROADMAP.md`. For Cursor behaviour, see `.cursor/rules/`. For UI visuals, see `docs/design/WORD-CLASH-DESIGN-SYSTEM.md` (on disk; see Git note below).
 
@@ -24,16 +24,17 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 
 ## B. Current Development Phase
 
-**Roadmap position:** **Phase 2 (frontend foundation and design system)** — Phases **2.1–2.2** complete; Phase 1 screens and routing are next (Phase 3).
+**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1** complete (Home, Settings, routing); setup through gameplay next.
 
 **Why:**
 
 - Phase 1 core engine behaviour (words, rounds, scoring, match, session orchestration) is **implemented and tested** in `packages/game-engine`.
 - Phase 1.6 (production dictionary strategy) is **not** done; only a placeholder word list exists.
 - Phase **2.1** is **done:** semantic theme tokens, persisted light/dark (on user toggle), app shell, `@word-clash/game-engine` wired.
-- Phase **2.2** is **done:** shared components under `apps/web/src/components/` (Button, Card, Field, TextInput, SegmentedControl, SettingsRow, Avatar, ListRow); `ThemeToggle` uses `SegmentedControl`.
+- Phase **2.2** is **done:** shared components under `apps/web/src/components/`.
+- Phase **3.1** is **implemented:** routing, `AppLayout`, Settings, `/setup` placeholder; **Home** follows `docs/design/references/home-light-dark.webp` (logo, tagline, Play Online / Play with Friends, How to Play, decorative blobs). Side-by-side visual QA is still outstanding.
 
-**Next logical milestone:** Phase 3 — Home → setup → players → gameplay with session hook and dictionary loading.
+**Next logical milestone:** Phase **3.2** — game setup and player setup screens.
 
 ---
 
@@ -56,12 +57,13 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 | Production dictionary (1.6) | **Not Started** | Product/licensing/versioning TBD |
 | Engine integration example script | **Not Started** | Optional roadmap exit; tests substitute today |
 | `apps/api` | **Not Started** (beyond scaffold) | `GET /health` only; no game-engine, DB, auth |
-| `apps/web` UI / Phase 1 screens | **Not Started** | App shell only; no Home/setup/gameplay screens or routing |
+| `apps/web` UI / Phase 1 screens | **In Progress** | Home + Settings + routing (3.1); setup/gameplay pending |
+| Phase 3.1 navigation + Home/Settings | **Completed** | `/`, `/settings`, `/setup` placeholder |
 | Web ↔ game-engine dependency | **Completed** (2.1) | `workspace:*` dep; `src/lib/game-engine.ts` re-export; Vite alias → engine `src` |
 | Design system implementation | **In Progress** | Tokens + cross-screen primitives; gameplay-specific UI deferred to Phase 3 |
 | Phase 2.1 shell + theme | **Completed** | `ThemeProvider`, `localStorage`, FOUC script, layout chrome |
 | Phase 2.2 UI primitives | **Completed** | `components/*`; `classNames` helper; gameplay widgets not included |
-| Pass-and-play (Phase 3) | **Not Started** | Depends on Phase 2 + engine wiring |
+| Pass-and-play (Phase 3) | **In Progress** | 3.1 done; session hook and gameplay remain |
 | CI / Docker (Phase 11) | **Not Started** | Unknown if any CI config exists outside this inspection |
 | Persistence / online (Phases 5–7) | **Not Started** | |
 
@@ -82,9 +84,8 @@ Verified in source and/or tests (see section H):
 
 ## E. Work in Progress
 
-- **Repository hygiene (uncommitted at last inspection):** Modified `.cursor/rules/word-clash.mdc` and `frontend.mdc`; untracked `docs/` tree (design system + reference image). These should be committed when the product owner is ready so agents and CI see one source of truth.
 - **Phase 1 polish:** Broader session integration tests (sudden-death decisive round via moves; optional engine-only walkthrough).
-- **Phase 3:** Phase 1 screens per design reference and local session orchestration.
+- **Phase 3:** Setup through gameplay screens, plus local session orchestration. Home visual fidelity to `home-light-dark.webp` still needs a closer pass.
 
 ---
 
@@ -92,8 +93,8 @@ Verified in source and/or tests (see section H):
 
 Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 
-1. **Commit or reconcile** `docs/design/` and any pending `.cursor/rules` changes.
-2. **Phase 3 (incremental):** Home → setup → players → gameplay using session API; load dictionary via `parseDictionary` (file read in web build/dev, not in engine).
+1. **Visual QA:** tighten Home light/dark against `docs/design/references/home-light-dark.webp`.
+2. **Phase 3.2+:** setup → players → gameplay using session API; load dictionary via `parseDictionary` (file read in web build/dev, not in engine).
 3. **Phase 1.6 (when prioritised):** Choose production dictionary, license, versioning.
 4. **Phase 4+:** API structure beyond health, game routes, persistence — not started.
 
@@ -116,20 +117,22 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 
 ## H. Verification Status
 
-**Run on 2026-12-21** (Phase 2.2 implementation):
+**Run on 2026-12-22** (code-review fixes after Phase 3.1):
 
 | Check | Result |
 |-------|--------|
+| `pnpm --filter @word-clash/game-engine test` | **Pass** (69 tests) |
+| `pnpm --filter @word-clash/game-engine typecheck` | **Pass** |
 | `pnpm --filter @word-clash/game-engine build` | **Pass** |
 | `pnpm --filter web lint` | **Pass** |
 | `pnpm exec tsc -b` (in `apps/web`) | **Pass** |
-| `pnpm --filter web build` (full, incl. Vite) | **Not run** this session — prior env Rolldown/Node issues; re-verify locally |
-| Visual browser check (ThemeToggle / SegmentedControl) | **Not run** this session — manual via `pnpm dev:web` |
+| `pnpm --filter web build` | **Pass** (Node 22.0.0 warns; Vite wants 20.19+ or 22.12+) |
+| Browser Home light/dark + Settings + `/setup` | **Run** — Home still differs from `home-light-dark.webp` (logo stacking, blob placement, button radius); review-fix token/a11y changes verified |
 
 **Not run / unknown:**
 
 - `apps/web` / `apps/api` unit or integration tests (none configured in package scripts besides web `lint`).
-- Visual comparison to `docs/design/references/phase-1-mobile-light-dark-reference.webp`.
+- Side-by-side pixel compare of Home light/dark on a supported local dev machine (recommended follow-up).
 - End-to-end or browser manual playtest.
 
 ---
@@ -139,9 +142,9 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | Item | Value |
 |------|--------|
 | **Branch** | `main` |
-| **Latest commit (verified)** | `a7be102` — *feat: add game session layer and duplicate-round guards* |
-| **Prior engine milestone** | `2cb329b` — match engine, enums, `AGENTS.md`, roadmap |
-| **Working tree (at inspection)** | Modified: `.cursor/rules/frontend.mdc`, `.cursor/rules/word-clash.mdc`. Untracked: `docs/` |
+| **Latest commit (verified)** | `26a4650` — *feat(web): add shared UI primitives for Phase 2.2* |
+| **Prior engine milestone** | `a7be102` — game session layer and duplicate-round guards |
+| **Working tree (at inspection)** | Phase 3.1 routing/screens, per-screen design references, and review fixes included in this milestone |
 
 No sensitive credentials observed in tracked files during this inspection.
 
@@ -149,9 +152,9 @@ No sensitive credentials observed in tracked files during this inspection.
 
 ## J. Recommended Next Steps
 
-1. Commit `docs/design/` and updated Cursor rules if approved, so design authority matches what agents are told to read.
-2. Implement **Phase 2** shared primitives, then **Phase 3** screens and a session hook (no rule duplication in components).
-4. Optionally extend **session tests** (sudden-death win via moves; full two-round match with winners by moves).
-5. Defer **Phase 1.6** until pass-and-play needs a larger dictionary; wire `words.txt` or successor via `parseDictionary` in the web layer for dev.
+1. Tighten Home against `home-light-dark.webp` in both themes.
+2. Implement **Phase 3.2** setup and player screens, then a session hook (no rule duplication in components).
+3. Optionally extend **session tests** (sudden-death win via moves; full two-round match with winners by moves).
+4. Defer **Phase 1.6** until pass-and-play needs a larger dictionary; wire `words.txt` or successor via `parseDictionary` in the web layer for dev.
 
 After substantial changes, re-run game-engine and web verification commands above and update this file’s date and section H.
