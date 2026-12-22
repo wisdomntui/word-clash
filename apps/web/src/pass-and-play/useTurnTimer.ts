@@ -3,6 +3,7 @@ import {useEffect, useRef, useState} from 'react';
 export type UseTurnTimerOptions = {
   durationMs: number;
   enabled: boolean;
+  paused?: boolean;
   initialRemainingMs?: number;
   onExpire: () => void;
 };
@@ -23,7 +24,8 @@ function displaySeconds(remainingMs: number): number {
 /**
  * Presentation countdown for one turn. Expiry is reported to the caller, which
  * must send an explicit `expireSessionTurn` event. The clock pauses while the
- * document is hidden so a backgrounded tab does not silently lose the turn.
+ * document is hidden, or when `paused` is true, so a backgrounded tab or an
+ * open leave dialog does not silently lose the turn.
  *
  * Mount a new timer instance for each turn (`key={turnKey}`) so remaining time
  * resets without synchronizing state in an effect.
@@ -31,6 +33,7 @@ function displaySeconds(remainingMs: number): number {
 export function useTurnTimer({
   durationMs,
   enabled,
+  paused: pauseRequested = false,
   initialRemainingMs,
   onExpire,
 }: UseTurnTimerOptions): TurnTimerState {
@@ -88,7 +91,12 @@ export function useTurnTimer({
     }
 
     function tick() {
-      if (document.hidden || endsAtRef.current == null || expiredRef.current) {
+      if (
+        document.hidden ||
+        pauseRequested ||
+        endsAtRef.current == null ||
+        expiredRef.current
+      ) {
         return;
       }
 
@@ -101,14 +109,14 @@ export function useTurnTimer({
     }
 
     function handleVisibilityChange() {
-      if (document.hidden) {
+      if (document.hidden || pauseRequested) {
         pause();
         return;
       }
       resume();
     }
 
-    if (document.hidden) {
+    if (document.hidden || pauseRequested) {
       pause();
     } else {
       resume();
@@ -122,7 +130,7 @@ export function useTurnTimer({
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       pause();
     };
-  }, [enabled]);
+  }, [enabled, pauseRequested]);
 
   return {
     remainingMs,

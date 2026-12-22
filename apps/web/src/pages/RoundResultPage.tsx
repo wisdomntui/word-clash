@@ -1,5 +1,7 @@
+import {useState} from 'react';
 import {Navigate, useNavigate} from 'react-router-dom';
 import {Button} from '../components/Button.tsx';
+import {LeaveMatchDialog} from '../components/LeaveMatchDialog.tsx';
 import {CelebrationHeader} from '../components/results/CelebrationHeader.tsx';
 import {Scoreboard} from '../components/results/Scoreboard.tsx';
 import {ChevronLeftIcon} from '../components/setup/SetupIcons.tsx';
@@ -18,6 +20,7 @@ export function RoundResultPage() {
   const navigate = useNavigate();
   const {setupConfirmed} = usePassAndPlaySetup();
   const {session, lastCompletedRound, abandonMatch} = usePassAndPlay();
+  const [leaveOpen, setLeaveOpen] = useState(false);
 
   if (!setupConfirmed) {
     return <Navigate to="/players" replace />;
@@ -40,14 +43,16 @@ export function RoundResultPage() {
   const note = roundResultNote(session.match, matchComplete, stalemate);
 
   function leaveForHome() {
-    const confirmed = window.confirm(
-      'Leave this match? Your current progress will be lost.',
-    );
-    if (!confirmed) {
-      return;
-    }
-    abandonMatch();
+    setLeaveOpen(true);
+  }
+
+  function stayInMatch() {
+    setLeaveOpen(false);
+  }
+
+  function confirmLeave() {
     navigate('/', {replace: true});
+    abandonMatch();
   }
 
   return (
@@ -102,6 +107,12 @@ export function RoundResultPage() {
           {matchComplete ? 'Final Scores' : 'Next Round'}
         </Button>
       </div>
+
+      <LeaveMatchDialog
+        open={leaveOpen}
+        onStay={stayInMatch}
+        onLeave={confirmLeave}
+      />
     </AppLayout>
   );
 }

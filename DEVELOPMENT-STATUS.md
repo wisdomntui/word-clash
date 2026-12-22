@@ -1,6 +1,6 @@
 # Word Clash — Development Status
 
-**Last updated:** 2026-12-22 (Phase 3.5 round and match results committed)
+**Last updated:** 2026-12-22 (leave-match confirmation uses an in-app modal)
 
 This file records **implemented** progress so a new agent can continue without prior chat context. For rules, workflow, and product intent, see `AGENTS.md`. For the phased plan, see `WORD-CLASH-ROADMAP.md`. For Cursor behaviour, see `.cursor/rules/`. For UI visuals, see `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`.
 
@@ -123,7 +123,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 - **Starting-word errors:** `createRound` / `startRound` still **throw** when the starting word is missing from the dictionary. The web provider catches that and maps it to inline copy. A typed engine result would be cleaner later.
 - **Result screens vs references:** Round and match results follow the individual screen layouts. Sample scores in `round-result-light-dark.webp` are +3 / +2 / +1; the UI shows engine scoring. Match result says “[name] Wins!” instead of “You Win!” because pass-and-play shares one device. Result avatars reuse initials rather than illustrated faces. Round results add a leave control that is not in the reference.
 - **Gameplay avatars:** the gameplay reference uses illustrated faces; the app reuses the existing initials `Avatar`.
-- **Leaving `/play`:** Back asks for confirmation, then clears the in-memory session.
+- **Leaving a match:** Back on `/play` and `/round-result` opens an in-app **Leave this match?** modal. Stay, Escape, or the overlay keeps the match. Leave clears the session and returns Home. The turn timer pauses while the modal is open.
 - **No starting-word screen reference:** `/start-word` follows setup-screen patterns because the design-system registry has no dedicated image for this step.
 - **`recordRoundResult`:** Callers must pass `roundInstanceId`; breaking change vs early commits — all in-repo callers updated.
 - **Stale `GameSession` references:** `completeRound` uses a `WeakMap` on object identity to block double-complete on the **same** session object; shallow clones or discarded return values can still be misused — callers must chain `session = result.session`.
@@ -151,6 +151,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | Browser themes / width | **Run** — round and match results checked in light and dark; round result also checked at 1280px with the existing `max-w-md` column |
 | Review fixes | **Run** — stalemate rows no longer use gold rank badges; a decisive round still highlights the winner; a completed 2-player match still shows Player 1 first with 3 pts |
 | Browser sudden-death inversion | **Run** — 3-player match tied 4–4–0; Player 3 won sudden death with 3 pts while Player 1 had 5 and Player 2 had 4. `/match-result` showed Player 3 Wins! and listed Player 3 first |
+| Leave-match modal | **Run** — `/play` Back opened the modal in light and dark; Stay and Escape kept the round; the timer stayed paused while open; Leave returned Home. `/round-result` Leave match used the same modal |
 
 **Previous 3.4 verification (2026-12-22):**
 
@@ -187,7 +188,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | **Latest commit (verified)** | `f2b0f8e` — feat(web): show round and match results with rematch flow |
 | **Prior web milestone** | `a5b8ad5` — Phase 3.4 pass-and-play gameplay screen |
 | **Prior engine milestone** | `a7be102` — game session layer and duplicate-round guards |
-| **Working tree (at inspection)** | Clean after the Phase 3.5 commits, aside from this status update. |
+| **Working tree (at inspection)** | Leave-match confirmation uses an in-app modal. |
 
 No sensitive credentials observed in tracked files during this inspection.
 

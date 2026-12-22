@@ -2,7 +2,7 @@ import type {ButtonHTMLAttributes, ReactNode} from 'react';
 import {classNames} from '../lib/classNames.ts';
 import {buttonSurfaceClassName} from './buttonStyles.ts';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'submit';
+export type ButtonVariant = 'primary' | 'secondary' | 'submit' | 'danger';
 
 export type ButtonProps = {
   variant?: ButtonVariant;

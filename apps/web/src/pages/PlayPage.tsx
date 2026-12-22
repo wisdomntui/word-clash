@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {Navigate, useNavigate} from 'react-router-dom';
 import {Button} from '../components/Button.tsx';
+import {LeaveMatchDialog} from '../components/LeaveMatchDialog.tsx';
 import {GameplayHeader} from '../components/game/GameplayHeader.tsx';
 import {PlayerStrip} from '../components/game/PlayerStrip.tsx';
 import {TurnTimer} from '../components/game/TurnTimer.tsx';
@@ -42,7 +43,11 @@ export function PlayPage() {
     return <Navigate to="/players" replace />;
   }
 
-  if (session?.phase === SessionPhase.MatchComplete) {
+  if (!session) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (session.phase === SessionPhase.MatchComplete) {
     return (
       <Navigate
         to={lastCompletedRound ? '/round-result' : '/match-result'}
@@ -51,11 +56,11 @@ export function PlayPage() {
     );
   }
 
-  if (session?.phase === SessionPhase.AwaitingRound && lastCompletedRound) {
+  if (session.phase === SessionPhase.AwaitingRound && lastCompletedRound) {
     return <Navigate to="/round-result" replace />;
   }
 
-  if (session?.phase !== SessionPhase.RoundActive || !round) {
+  if (session.phase !== SessionPhase.RoundActive || !round) {
     return <Navigate to="/start-word" replace />;
   }
 
@@ -136,6 +141,7 @@ function ActiveRoundPlay({turnKey}: {turnKey: string}) {
   const [guess, setGuess] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [resolving, setResolving] = useState(false);
+  const [leaveOpen, setLeaveOpen] = useState(false);
   const pendingExpireRef = useRef(false);
   const [initialRemainingMs] = useState(
     () => peekPausedTurn(turnKey) ?? setup.turnSeconds * 1_000,
@@ -145,6 +151,7 @@ function ActiveRoundPlay({turnKey}: {turnKey: string}) {
   const timer = useTurnTimer({
     durationMs,
     enabled: Boolean(round),
+    paused: leaveOpen,
     initialRemainingMs,
     onExpire: handleExpire,
   });
@@ -179,18 +186,20 @@ function ActiveRoundPlay({turnKey}: {turnKey: string}) {
     round.players.map((player, index) => [player.id, index]),
   );
   const timeUp = timer.remainingMs <= 0;
-  const inputDisabled = resolving || timeUp;
+  const inputDisabled = resolving || timeUp || leaveOpen;
   const historyPaused = timer.paused || timeUp;
 
   function leaveForHome() {
-    const confirmed = window.confirm(
-      'Leave this match? Your current progress will be lost.',
-    );
-    if (!confirmed) {
-      return;
-    }
-    abandonMatch();
+    setLeaveOpen(true);
+  }
+
+  function stayInMatch() {
+    setLeaveOpen(false);
+  }
+
+  function confirmLeave() {
     navigate('/', {replace: true});
+    abandonMatch();
   }
 
   function finishIfRoundEnded(
@@ -309,6 +318,12 @@ function ActiveRoundPlay({turnKey}: {turnKey: string}) {
         playerIndexById={playerIndexById}
         paused={historyPaused}
         nowMs={historyNowMs}
+      />
+
+      <LeaveMatchDialog
+        open={leaveOpen}
+        onStay={stayInMatch}
+        onLeave={confirmLeave}
       />
     </AppLayout>
   );

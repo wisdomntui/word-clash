@@ -8,6 +8,8 @@ const variantClasses: Record<ButtonVariant, string> = {
     'border border-border bg-surface text-text hover:bg-surface-muted active:bg-surface-muted',
   submit:
     'bg-accent text-text hover:brightness-95 active:brightness-90',
+  danger:
+    'bg-danger text-white hover:brightness-95 active:brightness-90',
 };
 
 const baseButtonClasses =
