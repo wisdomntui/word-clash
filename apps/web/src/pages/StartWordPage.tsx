@@ -1,0 +1,110 @@
+import {useState, type FormEvent} from 'react';
+import {Navigate, useNavigate} from 'react-router-dom';
+import {Button} from '../components/Button.tsx';
+import {Field} from '../components/Field.tsx';
+import {TextInput} from '../components/TextInput.tsx';
+import {SetupScreenHeader} from '../components/setup/SetupScreenHeader.tsx';
+import {AppLayout} from '../layout/AppLayout.tsx';
+import {SessionPhase} from '../lib/game-engine.ts';
+import {validatePlayerSetup} from '../pass-and-play/setup-validation.ts';
+import {usePassAndPlay} from '../pass-and-play/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../pass-and-play/usePassAndPlaySetup.ts';
+
+export function StartWordPage() {
+  const navigate = useNavigate();
+  const {setup, setupConfirmed} = usePassAndPlaySetup();
+  const {dictionaryStatus, dictionaryError, session, startRoundWithWord} =
+    usePassAndPlay();
+  const [startingWord, setStartingWord] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const validation = validatePlayerSetup(setup.players);
+  const firstPlayerName = setup.players[0]?.name.trim() || 'Player 1';
+
+  if (!setupConfirmed || !validation.valid) {
+    return <Navigate to="/players" replace />;
+  }
+
+  if (session?.phase === SessionPhase.RoundActive) {
+    return <Navigate to="/play" replace />;
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (starting) {
+      return;
+    }
+
+    setStarting(true);
+    const result = startRoundWithWord(startingWord);
+    if (!result.ok) {
+      setStarting(false);
+      setError(result.message);
+      return;
+    }
+
+    navigate('/play');
+  }
+
+  return (
+    <AppLayout className="pt-1">
+      <SetupScreenHeader
+        title="Starting Word"
+        subtitle="Enter the first word for this round."
+        backTo="/players"
+      />
+
+      {dictionaryStatus === 'error' ? (
+        <p role="alert" className="text-sm text-danger">
+          {dictionaryError}
+        </p>
+      ) : (
+        <form className="flex flex-1 flex-col" onSubmit={handleSubmit}>
+          <div className="flex flex-col gap-4">
+            <p className="text-sm text-text-muted">
+              {firstPlayerName} goes first. After this word, each player
+              changes exactly one letter. Words must stay in the dictionary
+              and cannot be reused.
+            </p>
+            <Field
+              label="Starting word"
+              htmlFor="starting-word"
+              error={error ?? undefined}
+            >
+              <TextInput
+                id="starting-word"
+                name="starting-word"
+                value={startingWord}
+                onChange={(event) => {
+                  setStartingWord(event.target.value);
+                  if (error) {
+                    setError(null);
+                  }
+                }}
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                invalid={Boolean(error)}
+                aria-describedby={error ? 'starting-word-error' : undefined}
+                placeholder="e.g. cat"
+              />
+            </Field>
+          </div>
+
+          <div className="mt-auto pt-8">
+            <Button
+              type="submit"
+              fullWidth
+              loading={starting}
+              disabled={starting}
+              className="min-h-12 rounded-lg text-base font-bold"
+            >
+              Start Round
+            </Button>
+          </div>
+        </form>
+      )}
+    </AppLayout>
+  );
+}

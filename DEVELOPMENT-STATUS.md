@@ -1,6 +1,6 @@
 # Word Clash — Development Status
 
-**Last updated:** 2026-12-22 (Phase 3.2 setup screens + review fixes)
+**Last updated:** 2026-12-22 (Phase 3.3 review fixes: abandon session, start-round guard, Vite allowlist)
 
 This file records **implemented** progress so a new agent can continue without prior chat context. For rules, workflow, and product intent, see `AGENTS.md`. For the phased plan, see `WORD-CLASH-ROADMAP.md`. For Cursor behaviour, see `.cursor/rules/`. For UI visuals, see `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`.
 
@@ -24,7 +24,7 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 
 ## B. Current Development Phase
 
-**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1** and **3.2** committed (game setup + player setup). Dictionary, session, and gameplay are next.
+**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1**, **3.2**, and **3.3** committed (dictionary load, session bootstrap, host-entered starting word). Gameplay is next.
 
 **Why:**
 
@@ -33,9 +33,10 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 - Phase **2.1** is **done:** semantic theme tokens, persisted light/dark (on user toggle), app shell, `@word-clash/game-engine` wired.
 - Phase **2.2** is **done:** shared components under `apps/web/src/components/`.
 - Phase **3.1** is **committed** at `c775337`: `react-router-dom`, `AppLayout`, Home, Settings. Appearance is changed only on Settings. Home follows `docs/design/references/home-light-dark.webp` in structure and copy, but browser inspection still found visual gaps (logo stacking, blob placement, button radius).
-- Phase **3.2** is **committed:** `/setup` and `/players` collect rounds, turn time, and 2–6 player names in `PassAndPlaySetupProvider`. `/start-word` is a placeholder until 3.3 and is reachable only after Start Game. Review fixes raised setup tap targets to 44px.
+- Phase **3.2** is **committed:** `/setup` and `/players` collect rounds, turn time, and 2–6 player names in `PassAndPlaySetupProvider`. Review fixes raised setup tap targets to 44px.
+- Phase **3.3** is **committed:** the web app loads `packages/game-engine/data/words.txt` with Vite `?raw` and `parseDictionary`, `PassAndPlayProvider` creates a `GameSession` on Start Game, and `/start-word` lets the host type the first word. A valid word calls `startRound` and routes to a `/play` placeholder until 3.4. Review fixes clear the session when leaving `/play` for Home and guard duplicate Start Round submissions.
 
-**Next logical milestone:** Phase **3.3** — load the dictionary, create a game session, and collect a host-entered starting word.
+**Next logical milestone:** Phase **3.4** — gameplay screen, turn timer, submit/expire, and gameplay components.
 
 ---
 
@@ -46,7 +47,7 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 | Monorepo / pnpm workspace | **Completed** | `apps/web`, `apps/api`, `packages/game-engine` |
 | Word rules & validation | **Completed** | `word-rules.ts`, `word-history.ts`, `validate-move.ts`, `enums.ts` (`Reason`) |
 | Dictionary (in-memory API) | **Completed** | `dictionary.ts`, `parseDictionary` — no file I/O in engine |
-| Placeholder word list file | **Completed** (dev only) | `packages/game-engine/data/words.txt` (~44 words); **not** loaded by apps |
+| Placeholder word list file | **Completed** (dev only) | `packages/game-engine/data/words.txt` (~44 words); loaded by the web app for pass-and-play |
 | Round lifecycle | **Completed** | `create-round.ts`, `round-transitions.ts`, `turns.ts`, `legal-moves.ts` |
 | Round scoring | **Completed** | `scoring.ts` (3 / 1 / 0, stalemate) |
 | Match lifecycle | **Completed** | `match/create-match.ts`, `match/record-round-result.ts`, sudden death |
@@ -58,15 +59,16 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 | Production dictionary (1.6) | **Not Started** | Product/licensing/versioning TBD |
 | Engine integration example script | **Not Started** | Optional roadmap exit; tests substitute today |
 | `apps/api` | **Not Started** (beyond scaffold) | `GET /health` only; no game-engine, DB, auth |
-| `apps/web` UI / Phase 1 screens | **In Progress** | Home + Settings + routing (3.1); setup screens (3.2); gameplay pending |
+| `apps/web` UI / Phase 1 screens | **In Progress** | Home + Settings + routing (3.1); setup (3.2); starting word (3.3); gameplay pending |
 | Phase 3.1 navigation + Home/Settings | **Completed** | `/`, `/settings`; committed in `c775337` |
-| Phase 3.2 game + player setup | **Completed** | `/setup`, `/players`, `/start-word` placeholder; setup draft in React context |
-| Web ↔ game-engine dependency | **Completed** (2.1) | `workspace:*` dep; `src/lib/game-engine.ts` re-export exists but **no page imports it yet** |
-| Design references | **In Progress** | Home, Game Setup, Player Setup, and product overview committed; later screens still Pending |
-| Design system implementation | **In Progress** | Tokens + cross-screen primitives; gameplay-specific UI deferred to Phase 3 |
+| Phase 3.2 game + player setup | **Completed** | `/setup`, `/players`; setup draft in React context |
+| Phase 3.3 dictionary + starting word | **Completed** | `load-dictionary.ts`, `PassAndPlayProvider`, `/start-word`, `/play` placeholder |
+| Web ↔ game-engine dependency | **Completed** | Pages import session APIs through `src/lib/game-engine.ts` |
+| Design references | **In Progress** | Home, Game Setup, Player Setup, and product overview committed; later screens still Pending in the registry |
+| Design system implementation | **In Progress** | Tokens + cross-screen primitives; gameplay-specific UI deferred to Phase 3.4 |
 | Phase 2.1 shell + theme | **Completed** | `ThemeProvider`, `localStorage`, FOUC script, layout chrome |
 | Phase 2.2 UI primitives | **Completed** | `components/*`; `classNames` helper; `buttonStyles.ts` shared by Button and links |
-| Pass-and-play (Phase 3) | **In Progress** | 3.1 and 3.2 committed; dictionary, session hook, and gameplay remain |
+| Pass-and-play (Phase 3) | **In Progress** | 3.1–3.3 committed; gameplay, results, and rematch remain |
 | CI / Docker (Phase 11) | **Not Started** | No `.github/` directory found at this inspection |
 | Persistence / online (Phases 5–7) | **Not Started** | |
 
@@ -80,7 +82,8 @@ Verified in source and/or tests (see section H):
 - **Session:** `createGameSession`, `startRound`, `submitSessionMove`, `expireSessionTurn`, `completeRound`, `SessionPhase` / `SessionActionReason`, guards for double-start and double-complete patterns covered by tests.
 - **Web (Phase 2.1–2.2):** Theme tokens, shell, engine dep; shared UI primitives and `ThemeToggle` → `SegmentedControl`.
 - **Web (Phase 3.1, `c775337`):** `BrowserRouter`; routes `/`, `/settings`, `/setup`; `AppLayout`; Home with logo, tagline, Play Online / Play with Friends (both currently go to `/setup`), disabled How to Play; Settings with Sound / Appearance / About.
-- **Web (Phase 3.2):** Game Setup (`/setup`) and Player Setup (`/players`) from the individual screen references; `PassAndPlaySetupProvider` holds rounds (3/5/10), turn time (10/15/20/30s), and 2–6 editable player names. Empty names are blocked. `/start-word` is a placeholder that echoes the collected setup and requires a successful Start Game. Player-count copy uses the product rule of 2–6 players; the reference images show 2–4. Setup option buttons, name fields, and remove controls use 44px tap targets.
+- **Web (Phase 3.2):** Game Setup (`/setup`) and Player Setup (`/players`) from the individual screen references; `PassAndPlaySetupProvider` holds rounds (3/5/10), turn time (10/15/20/30s), and 2–6 editable player names. Empty names are blocked. Player-count copy uses the product rule of 2–6 players; the reference images show 2–4. Setup option buttons, name fields, and remove controls use 44px tap targets.
+- **Web (Phase 3.3):** Vite `?raw` loads `packages/game-engine/data/words.txt`; `parseDictionary` builds the in-memory dictionary in the web layer. Start Game calls `createGameSession`. `/start-word` collects a host-entered word and calls `startRound`. Empty and unknown words stay on the form with inline errors. A valid word (for example `CAT`) starts the round as `cat` and opens `/play`, which currently shows the starting word and first player only. Leaving `/play` for Home clears the session. There is no dedicated starting-word screen reference, so the page follows the setup-screen header, field, and primary-button patterns.
 - **Design (committed):** per-screen authority in `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`; `home-light-dark.webp`, `game-setup-light-dark.webp`, `player-setup-light-dark.webp`, and `product-overview.webp`.
 - **Tooling:** Game-engine Vitest, TypeScript build with `rewriteRelativeImportExtensions`, API/web TypeScript builds.
 - **Documentation (committed):** `AGENTS.md`, `WORD-CLASH-ROADMAP.md`, `DEVELOPMENT-STATUS.md`, design system.
@@ -91,7 +94,7 @@ Verified in source and/or tests (see section H):
 ## E. Work in Progress
 
 - **Phase 1 polish:** Broader session integration tests (sudden-death decisive round via moves; optional engine-only walkthrough).
-- **Phase 3:** Dictionary loading, session orchestration, starting word, and gameplay remain. Home visual fidelity to `home-light-dark.webp` still needs a closer pass.
+- **Phase 3:** Gameplay, results, sudden death UX, and rematch remain. Home visual fidelity to `home-light-dark.webp` still needs a closer pass.
 
 ---
 
@@ -100,10 +103,11 @@ Verified in source and/or tests (see section H):
 Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 
 1. **Visual QA:** tighten Home light/dark against `docs/design/references/home-light-dark.webp`.
-2. **Phase 3.3:** load dictionary via `parseDictionary` (file read in web build/dev, not in engine); wire `createGameSession` / `startRound`; replace the `/start-word` placeholder.
-3. **Phase 3.4+:** gameplay, results, sudden death, rematch.
-4. **Phase 1.6 (when prioritised):** Choose production dictionary, license, versioning.
-5. **Phase 4+:** API structure beyond health, game routes, persistence — not started.
+2. **Phase 3.4:** gameplay screen, turn timer, `submitSessionMove` / `expireSessionTurn`, and gameplay components. Replace the `/play` placeholder.
+3. **Phase 3.5+:** round/match results, sudden death UX, rematch/abandon.
+4. **Phase 3.6:** Vitest/RTL for critical flows.
+5. **Phase 1.6 (when prioritised):** Choose production dictionary, license, versioning.
+6. **Phase 4+:** API structure beyond health, game routes, persistence — not started.
 
 ---
 
@@ -111,8 +115,10 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 
 - **Home visual fidelity:** Browser check on 2026-12-22 found remaining differences vs `home-light-dark.webp` (logo stacking, blob placement, button radius). Both play actions currently route to `/setup`. How to Play is disabled (`aria-label` “coming soon”). Settings is not linked from Home (reference has no Settings control); reach it at `/settings`.
 - **`apps/web` build:** `web` `build` runs game-engine build first; Vite 8 may require Node **22.12+** (or 20.19+) and native Rolldown optional bindings after `pnpm install`. Do not add a platform-specific `@rolldown/binding-*` package to `apps/web`.
-- **`words.txt`:** Sample data only; duplicate entry `fit`; not referenced by runtime code.
-- **Dictionary loading:** Engine accepts parsed text; **no** shared loader in API/web yet.
+- **`words.txt`:** Sample data only; duplicate entry `fit`. The web app loads it for local pass-and-play; it is not a production dictionary.
+- **Starting-word errors:** `createRound` / `startRound` still **throw** when the starting word is missing from the dictionary. The web provider catches that and maps it to inline copy. A typed engine result would be cleaner later.
+- **`/play` placeholder:** Phase 3.3 stops after a successful `startRound`. Turns, timer, and move submission are Phase 3.4. Leaving `/play` for Home clears the in-memory session.
+- **No starting-word screen reference:** `/start-word` follows setup-screen patterns because the design-system registry has no dedicated image for this step.
 - **`recordRoundResult`:** Callers must pass `roundInstanceId`; breaking change vs early commits — all in-repo callers updated.
 - **Stale `GameSession` references:** `completeRound` uses a `WeakMap` on object identity to block double-complete on the **same** session object; shallow clones or discarded return values can still be misused — callers must chain `session = result.session`.
 - **TypeScript versions:** `game-engine` uses TS ^7; `apps/web` and `apps/api` use ~6.0.x — intentional split unless unified later.
@@ -125,22 +131,24 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 
 ## H. Verification Status
 
-**Run on 2026-12-22** (Phase 3.2 setup screens and review fixes):
+**Run on 2026-12-22** (Phase 3.3 review fixes):
 
 | Check | Result |
 |-------|--------|
 | `pnpm --filter web lint` | **Pass** |
 | `pnpm --filter web exec tsc -b` | **Pass** |
 | `pnpm --filter web build` | **Pass** (Node 22.0.0 warns; Vite wants 20.19+ or 22.12+) |
-| Browser `/setup` and `/players` light/dark | **Run** — setup option buttons, name fields, and remove controls measured 44px; direct `/start-word` redirects to `/players`; Start Game reaches the placeholder; editing a name after confirm blocks `/start-word` until Start Game is pressed again |
-| Browser Home + Settings | **Run** — Home still differs from `home-light-dark.webp`; Settings theme toggle still works and remains 44px |
+| Browser starting word | **Run** — `zzzz` still shows “That word is not in the dictionary.”; `cat` / `dog` / `hat` start a round; double-click Start Round still lands on one `/play` round |
+| Browser leave `/play` | **Run** — header Back and Back to Home return to `/`; a later `/play` visit no longer resumes the abandoned word |
+| Vite dev `server.fs.allow` | **Run** — workspace `package.json`, sample `words.txt`, and resolved React package all returned 200 |
 
 **Not run / unknown:**
 
-- Game-engine test/typecheck/build (engine unchanged in 3.2; last recorded pass remains the 3.1 verification).
+- Game-engine test/typecheck/build (engine unchanged in 3.3; last recorded pass remains the 3.1 verification). The web `build` script did rebuild the engine successfully.
 - `apps/web` / `apps/api` unit or integration tests (none configured in package scripts besides web `lint`).
 - Side-by-side pixel compare of Home or setup screens against the reference images.
-- End-to-end match playtest (session/gameplay not implemented yet).
+- End-to-end match playtest (gameplay, results, and rematch are not implemented yet).
+- Dedicated starting-word reference comparison (no individual screen image is registered for this step).
 
 ---
 
@@ -149,10 +157,10 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | Item | Value |
 |------|--------|
 | **Branch** | `main` |
-| **Latest commit (verified)** | Phase 3.2 game setup and player setup |
-| **Prior web milestone** | `c775337` — Phase 3.1 routing, Home, and Settings |
+| **Latest commit (verified)** | Phase 3.3 dictionary load, session bootstrap, and starting word |
+| **Prior web milestone** | `82fe902` — Phase 3.2 game setup and player setup |
 | **Prior engine milestone** | `a7be102` — game session layer and duplicate-round guards |
-| **Working tree (at inspection)** | Clean after the Phase 3.2 commit, unless later local edits exist. |
+| **Working tree (at inspection)** | Clean after the Phase 3.3 commit, unless later local edits exist. Untracked design-reference images for later screens may still be present and were left untouched. |
 
 No sensitive credentials observed in tracked files during this inspection.
 
@@ -161,8 +169,8 @@ No sensitive credentials observed in tracked files during this inspection.
 ## J. Recommended Next Steps
 
 1. Tighten Home against `home-light-dark.webp` in both themes.
-2. Implement **Phase 3.3**: dictionary load, `PassAndPlayProvider`, host-entered starting word, and `startRound`. Import engine APIs through `apps/web/src/lib/game-engine.ts`.
+2. Implement **Phase 3.4**: gameplay UI, `useTurnTimer`, `submitSessionMove`, and `expireSessionTurn`. Keep engine calls behind `apps/web/src/lib/game-engine.ts`.
 3. Optionally extend **session tests** (sudden-death win via moves; full two-round match with winners by moves).
-4. Defer **Phase 1.6** until pass-and-play needs a larger dictionary; wire `words.txt` or successor via `parseDictionary` in the web layer for dev.
+4. Defer **Phase 1.6** until pass-and-play needs a larger dictionary; the sample `words.txt` is enough for local 3.4 playtests, with short word chains.
 
 After substantial changes, re-run game-engine and web verification commands above and update this file’s date and section H.

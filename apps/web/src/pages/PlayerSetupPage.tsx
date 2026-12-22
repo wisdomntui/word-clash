@@ -7,6 +7,7 @@ import {SetupScreenHeader} from '../components/setup/SetupScreenHeader.tsx';
 import {classNames} from '../lib/classNames.ts';
 import {AppLayout} from '../layout/AppLayout.tsx';
 import {validatePlayerSetup} from '../pass-and-play/setup-validation.ts';
+import {usePassAndPlay} from '../pass-and-play/usePassAndPlay.ts';
 import {usePassAndPlaySetup} from '../pass-and-play/usePassAndPlaySetup.ts';
 import {MAX_PLAYERS, MIN_PLAYERS} from '../pass-and-play/setup-types.ts';
 
@@ -23,6 +24,7 @@ export function PlayerSetupPage() {
   const navigate = useNavigate();
   const {setup, setPlayerName, addPlayer, removePlayer, confirmSetup} =
     usePassAndPlaySetup();
+  const {beginMatch} = usePassAndPlay();
   const [showErrors, setShowErrors] = useState(false);
   const validation = validatePlayerSetup(setup.players);
   const canRemove = setup.players.length > MIN_PLAYERS;
@@ -35,6 +37,7 @@ export function PlayerSetupPage() {
       return;
     }
     confirmSetup();
+    beginMatch();
     navigate('/start-word');
   }
 

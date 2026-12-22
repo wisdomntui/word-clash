@@ -7,6 +7,8 @@ export type AppLayoutProps = {
   title?: string;
   showBack?: boolean;
   backTo?: string;
+  /** Runs instead of navigating to `backTo`. Use when leaving must clear session state. */
+  onBack?: () => void;
   className?: string;
   /** Overrides page background on the outer shell (e.g. Home reference uses pure white). */
   shellClassName?: string;
@@ -17,6 +19,7 @@ export function AppLayout({
   title,
   showBack = false,
   backTo = '/',
+  onBack,
   className,
   shellClassName,
 }: AppLayoutProps) {
@@ -31,15 +34,28 @@ export function AppLayout({
         {(showBack || title) && (
           <header className="flex items-center gap-3 py-3">
             {showBack ? (
-              <Link
-                to={backTo}
-                className={classNames(
-                  'w-12 text-sm font-medium text-primary',
-                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-                )}
-              >
-                Back
-              </Link>
+              onBack ? (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className={classNames(
+                    'w-12 text-left text-sm font-medium text-primary',
+                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                  )}
+                >
+                  Back
+                </button>
+              ) : (
+                <Link
+                  to={backTo}
+                  className={classNames(
+                    'w-12 text-sm font-medium text-primary',
+                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                  )}
+                >
+                  Back
+                </Link>
+              )
             ) : (
               <span className="w-12" aria-hidden />
             )}

@@ -2,7 +2,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import {defineConfig} from 'vite';
+import {defineConfig, searchForWorkspaceRoot} from 'vite';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
@@ -15,6 +15,11 @@ export default defineConfig({
         projectRoot,
         '../../packages/game-engine/src/index.ts',
       ),
+    },
+  },
+  server: {
+    fs: {
+      allow: [searchForWorkspaceRoot(projectRoot)],
     },
   },
 });
