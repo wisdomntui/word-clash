@@ -1,6 +1,6 @@
 # Word Clash — Development Status
 
-**Last updated:** 2026-12-22 (screen-reference registry marks Round Result, Match Result, and Settings Available)
+**Last updated:** 2026-12-22 (Phase 3.5 round and match results committed)
 
 This file records **implemented** progress so a new agent can continue without prior chat context. For rules, workflow, and product intent, see `AGENTS.md`. For the phased plan, see `WORD-CLASH-ROADMAP.md`. For Cursor behaviour, see `.cursor/rules/`. For UI visuals, see `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`.
 
@@ -24,7 +24,7 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 
 ## B. Current Development Phase
 
-**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1**, **3.2**, **3.3**, and **3.4** committed. Round and match results remain.
+**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1** through **3.5** committed. Automated UI tests remain.
 
 **Why:**
 
@@ -36,8 +36,9 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 - Phase **3.2** is **committed:** `/setup` and `/players` collect rounds, turn time, and 2–6 player names in `PassAndPlaySetupProvider`. Review fixes raised setup tap targets to 44px.
 - Phase **3.3** is **committed:** the web app loads `packages/game-engine/data/words.txt` with Vite `?raw` and `parseDictionary`, `PassAndPlayProvider` creates a `GameSession` on Start Game, and `/start-word` lets the host type the first word. A valid word calls `startRound` and routes to `/play`. Review fixes clear the session when leaving `/play` for Home and guard duplicate Start Round submissions.
 - Phase **3.4** is **committed:** `/play` shows the current word, players, timer, pass-and-play prompt, word input, and history. Valid moves call `submitSessionMove`. The UI countdown calls `expireSessionTurn` when time runs out. A completed round calls `completeRound` and opens placeholder `/round-result` or `/match-result` pages until 3.5. Review fixes recover a timer already at 0, keep a completed round retryable if `completeRound` fails, restore setup avatar tones, and freeze paused history times.
+- Phase **3.5** is **committed:** `/round-result` shows engine `scoreRound` points, ranks, and eliminations. After the last scheduled round the same screen offers **Final Scores**. Tied matches continue to sudden death, with copy on the result and starting-word screens. `/match-result` shows the engine winner and cumulative scores, **Play Again**, and **Back to Home**. Leaving a match from round results asks for confirmation. Review fixes list the sudden-death winner first even when another player has more points, and stalemate rows do not use the gold winner badge.
 
-**Next logical milestone:** Phase **3.5** — round/match results, sudden death UX, rematch/abandon.
+**Next logical milestone:** Phase **3.6** — Vitest/RTL for critical flows.
 
 ---
 
@@ -60,17 +61,18 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 | Production dictionary (1.6) | **Not Started** | Product/licensing/versioning TBD |
 | Engine integration example script | **Not Started** | Optional roadmap exit; tests substitute today |
 | `apps/api` | **Not Started** (beyond scaffold) | `GET /health` only; no game-engine, DB, auth |
-| `apps/web` UI / Phase 1 screens | **In Progress** | Home + Settings + routing (3.1); setup (3.2); starting word (3.3); gameplay (3.4); results pending |
+| `apps/web` UI / Phase 1 screens | **In Progress** | Home + Settings + routing (3.1); setup (3.2); starting word (3.3); gameplay (3.4); results (3.5); UI tests pending |
 | Phase 3.1 navigation + Home/Settings | **Completed** | `/`, `/settings`; committed in `c775337` |
 | Phase 3.2 game + player setup | **Completed** | `/setup`, `/players`; setup draft in React context |
 | Phase 3.3 dictionary + starting word | **Completed** | `load-dictionary.ts`, `PassAndPlayProvider`, `/start-word` |
 | Phase 3.4 gameplay | **Completed** | `/play`, `useTurnTimer`, `submitSessionMove` / `expireSessionTurn`, gameplay components |
+| Phase 3.5 results, sudden death, rematch | **Completed** | `/round-result`, `/match-result`; committed in `df8e5fc` and `f2b0f8e` |
 | Web ↔ game-engine dependency | **Completed** | Pages import session APIs through `src/lib/game-engine.ts` |
 | Design references | **Completed** | Home, Game Setup, Player Setup, Gameplay, Round Result, Match Result, Settings, and product overview are committed and Available in the registry |
 | Design system implementation | **In Progress** | Tokens + cross-screen primitives; gameplay tiles, timer, and history added in 3.4 |
 | Phase 2.1 shell + theme | **Completed** | `ThemeProvider`, `localStorage`, FOUC script, layout chrome |
 | Phase 2.2 UI primitives | **Completed** | `components/*`; `classNames` helper; `buttonStyles.ts` shared by Button and links |
-| Pass-and-play (Phase 3) | **In Progress** | 3.1–3.4 committed; results and rematch remain |
+| Pass-and-play (Phase 3) | **In Progress** | 3.1–3.5 committed; 3.6 tests remain |
 | CI / Docker (Phase 11) | **Not Started** | No `.github/` directory found at this inspection |
 | Persistence / online (Phases 5–7) | **Not Started** | |
 
@@ -87,6 +89,7 @@ Verified in source and/or tests (see section H):
 - **Web (Phase 3.2):** Game Setup (`/setup`) and Player Setup (`/players`) from the individual screen references; `PassAndPlaySetupProvider` holds rounds (3/5/10), turn time (10/15/20/30s), and 2–6 editable player names. Empty names are blocked. Player-count copy uses the product rule of 2–6 players; the reference images show 2–4. Setup option buttons, name fields, and remove controls use 44px tap targets.
 - **Web (Phase 3.3):** Vite `?raw` loads `packages/game-engine/data/words.txt`; `parseDictionary` builds the in-memory dictionary in the web layer. Start Game calls `createGameSession`. `/start-word` collects a host-entered word and calls `startRound`. Empty and unknown words stay on the form with inline errors. A valid word (for example `CAT`) starts the round as `cat` and opens `/play`. Leaving `/play` for Home clears the session. There is no dedicated starting-word screen reference, so the page follows the setup-screen header, field, and primary-button patterns.
 - **Web (Phase 3.4):** `/play` follows `docs/design/references/gameplay-light-dark.webp` for layout: round header, player strip, letter tiles, circular timer, lime Submit, and word history. `PassAndPlayProvider` wraps `submitSessionMove`, `expireSessionTurn`, and `completeRound`. Invalid moves stay on the turn with mapped `Reason` copy. The countdown uses wall-clock remaining time, pauses while `document.hidden` or while Settings is open, and reports expiry to the session layer. If remaining time is already 0 on resume, the timer expires once instead of stalling. After a completed round the app records the result and opens a temporary result placeholder. If `completeRound` fails, the completed round stays in session and `/play` shows a Retry screen instead of bouncing between `/play` and `/round-result`. Word-history relative times freeze while the turn timer is paused.
+- **Web (Phase 3.5, `df8e5fc`, `f2b0f8e`):** `/round-result` follows `docs/design/references/round-result-light-dark.webp` for trophy, title, ranked rows, and Next Round. Points come from engine `scoreRound` (3 / 1 / 0), not the sample +3 / +2 / +1 values in the image. Stalemates award 0 and do not use the gold winner badge. After a completed match the primary action is Final Scores. Tied scheduled rounds and sudden-death stalemates show sudden-death copy; `/start-word` uses a Sudden Death heading for those rounds. `/match-result` follows `docs/design/references/match-result-light-dark.webp` for crown, Final Scores, Play Again, and Back to Home. The title uses the winner’s name because pass-and-play is shared on one device. The match scoreboard lists the engine winner first even if sudden death leaves another player with more points. Play Again calls `beginMatch` and returns to `/start-word`. Leaving from round results confirms, then clears the session.
 - **Design (committed):** per-screen authority in `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`; `home-light-dark.webp`, `game-setup-light-dark.webp`, `player-setup-light-dark.webp`, `gameplay-light-dark.webp`, `round-result-light-dark.webp`, `match-result-light-dark.webp`, `settings-light-dark.webp`, and `product-overview.webp`.
 - **Tooling:** Game-engine Vitest, TypeScript build with `rewriteRelativeImportExtensions`, API/web TypeScript builds.
 - **Documentation (committed):** `AGENTS.md`, `WORD-CLASH-ROADMAP.md`, `DEVELOPMENT-STATUS.md`, design system.
@@ -97,7 +100,7 @@ Verified in source and/or tests (see section H):
 ## E. Work in Progress
 
 - **Phase 1 polish:** Broader session integration tests (sudden-death decisive round via moves; optional engine-only walkthrough).
-- **Phase 3:** Results, sudden death UX, and rematch remain. Home visual fidelity to `home-light-dark.webp` still needs a closer pass.
+- **Phase 3:** 3.6 UI tests remain. Home visual fidelity to `home-light-dark.webp` still needs a closer pass.
 
 ---
 
@@ -105,11 +108,10 @@ Verified in source and/or tests (see section H):
 
 Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 
-1. **Visual QA:** tighten Home light/dark against `docs/design/references/home-light-dark.webp`.
-2. **Phase 3.5+:** round/match results, sudden death UX, rematch/abandon. Replace the temporary `/round-result` and `/match-result` placeholders.
-3. **Phase 3.6:** Vitest/RTL for critical flows.
-4. **Phase 1.6 (when prioritised):** Choose production dictionary, license, versioning.
-5. **Phase 4+:** API structure beyond health, game routes, persistence — not started.
+1. **Phase 3.6:** Vitest/RTL for critical flows.
+2. **Visual QA:** tighten Home light/dark against `docs/design/references/home-light-dark.webp`.
+3. **Phase 1.6 (when prioritised):** Choose production dictionary, license, versioning.
+4. **Phase 4+:** API structure beyond health, game routes, persistence — not started.
 
 ---
 
@@ -119,7 +121,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 - **`apps/web` build:** `web` `build` runs game-engine build first; Vite 8 may require Node **22.12+** (or 20.19+) and native Rolldown optional bindings after `pnpm install`. Do not add a platform-specific `@rolldown/binding-*` package to `apps/web`.
 - **`words.txt`:** Sample data only; duplicate entry `fit`. The web app loads it for local pass-and-play; it is not a production dictionary.
 - **Starting-word errors:** `createRound` / `startRound` still **throw** when the starting word is missing from the dictionary. The web provider catches that and maps it to inline copy. A typed engine result would be cleaner later.
-- **Result placeholders:** Phase 3.4 records a completed round and shows a thin `/round-result` or `/match-result` page. Full scoring, rematch, and sudden-death presentation are Phase 3.5.
+- **Result screens vs references:** Round and match results follow the individual screen layouts. Sample scores in `round-result-light-dark.webp` are +3 / +2 / +1; the UI shows engine scoring. Match result says “[name] Wins!” instead of “You Win!” because pass-and-play shares one device. Result avatars reuse initials rather than illustrated faces. Round results add a leave control that is not in the reference.
 - **Gameplay avatars:** the gameplay reference uses illustrated faces; the app reuses the existing initials `Avatar`.
 - **Leaving `/play`:** Back asks for confirmation, then clears the in-memory session.
 - **No starting-word screen reference:** `/start-word` follows setup-screen patterns because the design-system registry has no dedicated image for this step.
@@ -135,7 +137,22 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 
 ## H. Verification Status
 
-**Run on 2026-12-22** (Phase 3.4 gameplay and review fixes):
+**Run on 2026-12-22** (Phase 3.5 results, sudden death, rematch):
+
+| Check | Result |
+|-------|--------|
+| `pnpm --filter web lint` | **Pass** |
+| `pnpm --filter web exec tsc -b` | **Pass** |
+| `pnpm --filter web build` | **Pass** (Node 22.0.0 warns; Vite wants 20.19+ or 22.12+) |
+| Browser round result | **Run** — 2-player timeout showed Player 1 +3 pts and Player 2 +1 pt; 3-player timeouts showed +3, +1, and Eliminated; stalemate showed 0 pts and no points awarded |
+| Browser match continuation | **Run** — Next Round returned to `/start-word`; last scheduled round with a sole leader opened Final Scores, then Player 1 Wins! with 3 pts / 1 pt |
+| Browser sudden death | **Run** — three stalemates tied 0–0; result copy said sudden death is next; starting word used Sudden Death; sudden-death timeout finished the match |
+| Browser rematch / abandon | **Run** — Play Again opened a fresh `/start-word`; Leave match confirmed and returned Home |
+| Browser themes / width | **Run** — round and match results checked in light and dark; round result also checked at 1280px with the existing `max-w-md` column |
+| Review fixes | **Run** — stalemate rows no longer use gold rank badges; a decisive round still highlights the winner; a completed 2-player match still shows Player 1 first with 3 pts |
+| Browser sudden-death inversion | **Run** — 3-player match tied 4–4–0; Player 3 won sudden death with 3 pts while Player 1 had 5 and Player 2 had 4. `/match-result` showed Player 3 Wins! and listed Player 3 first |
+
+**Previous 3.4 verification (2026-12-22):**
 
 | Check | Result |
 |-------|--------|
@@ -153,8 +170,9 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 - Game-engine test/typecheck/build as a separate 3.4 command (engine unchanged). The web `build` script did rebuild the engine successfully.
 - `apps/web` / `apps/api` unit or integration tests (none configured in package scripts besides web `lint`; Phase 3.6).
 - Side-by-side pixel compare of Home or setup screens against the reference images.
-- Full match through scheduled rounds, sudden death, and rematch (Phase 3.5).
-- Stalemate path in the browser (engine covers it; not replayed in this UI pass).
+- Side-by-side pixel compare of round/match results against the reference images.
+- Sudden-death stalemate continuation (copy exists; not replayed after a sudden-death stalemate).
+- Stalemate path in the 3.4 gameplay pass (replayed during 3.5).
 - Dedicated starting-word reference comparison (no individual screen image is registered for this step).
 - Forced `completeRound` failure and a timer already at 0 on remount (code paths exist; not reproduced in the browser).
 - Side-by-side pixel compare of `/play` against `gameplay-light-dark.webp`.
@@ -166,10 +184,10 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | Item | Value |
 |------|--------|
 | **Branch** | `main` |
-| **Latest commit (verified)** | `a5b8ad5` — Phase 3.4 pass-and-play gameplay screen |
-| **Prior web milestone** | `e8417f3` — Phase 3.3 dictionary load, session bootstrap, and starting word |
+| **Latest commit (verified)** | `f2b0f8e` — feat(web): show round and match results with rematch flow |
+| **Prior web milestone** | `a5b8ad5` — Phase 3.4 pass-and-play gameplay screen |
 | **Prior engine milestone** | `a7be102` — game session layer and duplicate-round guards |
-| **Working tree (at inspection)** | Phase 3.4 is committed. Round Result, Match Result, and Settings references are tracked and marked Available in the registry. |
+| **Working tree (at inspection)** | Clean after the Phase 3.5 commits, aside from this status update. |
 
 No sensitive credentials observed in tracked files during this inspection.
 
@@ -177,7 +195,7 @@ No sensitive credentials observed in tracked files during this inspection.
 
 ## J. Recommended Next Steps
 
-1. Implement **Phase 3.5**: round/match results, sudden death UX, rematch/abandon.
+1. Implement **Phase 3.6** UI tests.
 2. Tighten Home against `home-light-dark.webp` in both themes.
 3. Optionally extend **session tests** (sudden-death win via moves; full two-round match with winners by moves).
 4. Defer **Phase 1.6** until pass-and-play needs a larger dictionary; the sample `words.txt` is enough for local playtests, with short word chains.
