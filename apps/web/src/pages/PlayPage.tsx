@@ -43,7 +43,12 @@ export function PlayPage() {
   }
 
   if (session?.phase === SessionPhase.MatchComplete) {
-    return <Navigate to="/match-result" replace />;
+    return (
+      <Navigate
+        to={lastCompletedRound ? '/round-result' : '/match-result'}
+        replace
+      />
+    );
   }
 
   if (session?.phase === SessionPhase.AwaitingRound && lastCompletedRound) {

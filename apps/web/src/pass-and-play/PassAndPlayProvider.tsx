@@ -60,14 +60,6 @@ function createSessionFromSetup(setup: PassAndPlaySetup): GameSession {
   });
 }
 
-function nextPathForSession(
-  session: GameSession,
-): '/round-result' | '/match-result' {
-  return session.phase === SessionPhase.MatchComplete
-    ? '/match-result'
-    : '/round-result';
-}
-
 export function PassAndPlayProvider({children}: {children: ReactNode}) {
   const {setup, setupConfirmed} = usePassAndPlaySetup();
   const [dictionaryState] = useState<DictionaryState>(readDictionary);
@@ -219,7 +211,7 @@ export function PassAndPlayProvider({children}: {children: ReactNode}) {
     return {
       ok: true,
       roundCompleted: true,
-      nextPath: nextPathForSession(recorded.session),
+      nextPath: '/round-result',
     };
   }
 

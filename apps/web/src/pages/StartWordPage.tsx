@@ -13,8 +13,13 @@ import {usePassAndPlaySetup} from '../pass-and-play/usePassAndPlaySetup.ts';
 export function StartWordPage() {
   const navigate = useNavigate();
   const {setup, setupConfirmed} = usePassAndPlaySetup();
-  const {dictionaryStatus, dictionaryError, session, startRoundWithWord} =
-    usePassAndPlay();
+  const {
+    dictionaryStatus,
+    dictionaryError,
+    session,
+    lastCompletedRound,
+    startRoundWithWord,
+  } = usePassAndPlay();
   const [startingWord, setStartingWord] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -28,6 +33,13 @@ export function StartWordPage() {
   if (session?.phase === SessionPhase.RoundActive) {
     return <Navigate to="/play" replace />;
   }
+
+  if (session?.phase === SessionPhase.MatchComplete) {
+    return <Navigate to="/round-result" replace />;
+  }
+
+  const suddenDeath = session?.match.suddenDeath === true;
+  const backTo = lastCompletedRound ? '/round-result' : '/players';
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,9 +61,13 @@ export function StartWordPage() {
   return (
     <AppLayout className="pt-1">
       <SetupScreenHeader
-        title="Starting Word"
-        subtitle="Enter the first word for this round."
-        backTo="/players"
+        title={suddenDeath ? 'Sudden Death' : 'Starting Word'}
+        subtitle={
+          suddenDeath
+            ? 'Enter a starting word. The winner of this round wins the match.'
+            : 'Enter the first word for this round.'
+        }
+        backTo={backTo}
       />
 
       {dictionaryStatus === 'error' ? (

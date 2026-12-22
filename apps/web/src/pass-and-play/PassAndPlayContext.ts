@@ -13,7 +13,7 @@ export type RoundActionOutcome =
   | {
       ok: true;
       roundCompleted: true;
-      nextPath: '/round-result' | '/match-result';
+      nextPath: '/round-result';
     }
   | {ok: false; message: string};
 

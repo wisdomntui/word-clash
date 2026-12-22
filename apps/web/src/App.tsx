@@ -1,10 +1,10 @@
 import {Navigate, Route, Routes} from 'react-router-dom';
 import {GameSetupPage} from './pages/GameSetupPage.tsx';
 import {HomePage} from './pages/HomePage.tsx';
-import {MatchResultPlaceholderPage} from './pages/MatchResultPlaceholderPage.tsx';
+import {MatchResultPage} from './pages/MatchResultPage.tsx';
 import {PlayPage} from './pages/PlayPage.tsx';
 import {PlayerSetupPage} from './pages/PlayerSetupPage.tsx';
-import {RoundResultPlaceholderPage} from './pages/RoundResultPlaceholderPage.tsx';
+import {RoundResultPage} from './pages/RoundResultPage.tsx';
 import {SettingsPage} from './pages/SettingsPage.tsx';
 import {StartWordPage} from './pages/StartWordPage.tsx';
 import {PassAndPlayProvider} from './pass-and-play/PassAndPlayProvider.tsx';
@@ -21,8 +21,8 @@ function App() {
           <Route path="/players" element={<PlayerSetupPage />} />
           <Route path="/start-word" element={<StartWordPage />} />
           <Route path="/play" element={<PlayPage />} />
-          <Route path="/round-result" element={<RoundResultPlaceholderPage />} />
-          <Route path="/match-result" element={<MatchResultPlaceholderPage />} />
+          <Route path="/round-result" element={<RoundResultPage />} />
+          <Route path="/match-result" element={<MatchResultPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </PassAndPlayProvider>
