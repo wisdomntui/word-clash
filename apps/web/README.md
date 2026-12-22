@@ -19,6 +19,7 @@ Vite 8 uses Rolldown native optional bindings. Use Node **20.19+** or **22.12+**
 - **TypeScript** resolves `@word-clash/game-engine` from the package **`dist/`** output. Run `pnpm --filter @word-clash/game-engine build` after engine changes (or use `pnpm build`, which builds the engine first).
 - **Vite** aliases the same import to **engine source** under `packages/game-engine/src` so dev bundles stay current without a rebuild. If types and runtime disagree, rebuild the engine.
 - Pass-and-play loads the sample list at `packages/game-engine/data/words.txt` with Vite `?raw`, then `parseDictionary`. File loading stays in the web app; the engine only parses supplied text.
+- Local match flow: `/setup` → `/players` → `/start-word` → `/play`. The gameplay timer is presentation only; expiry calls `expireSessionTurn`. Round and match result screens are placeholders until Phase 3.5.
 
 ## Theme
 
