@@ -12,6 +12,7 @@ export {
   isDictionaryWord,
   normalizeWord,
   parseDictionary,
+  scoreRound,
   startRound,
   submitSessionMove,
 } from '@word-clash/game-engine';
@@ -21,6 +22,7 @@ export type {
   MatchState,
   Player,
   PlayerId,
+  RoundScores,
   RoundState,
   SessionResult,
   SubmitSessionMoveResult,
