@@ -66,7 +66,7 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 | Phase 3.3 dictionary + starting word | **Completed** | `load-dictionary.ts`, `PassAndPlayProvider`, `/start-word` |
 | Phase 3.4 gameplay | **Completed** | `/play`, `useTurnTimer`, `submitSessionMove` / `expireSessionTurn`, gameplay components |
 | Web ↔ game-engine dependency | **Completed** | Pages import session APIs through `src/lib/game-engine.ts` |
-| Design references | **In Progress** | Home, Game Setup, Player Setup, Gameplay, and product overview committed; later screens still Pending in the registry. Round-result, match-result, and settings images are present locally and still untracked |
+| Design references | **In Progress** | Home, Game Setup, Player Setup, Gameplay, and product overview committed. Round-result, match-result, and settings images are tracked; those registry entries remain Pending until the screens are implemented |
 | Design system implementation | **In Progress** | Tokens + cross-screen primitives; gameplay tiles, timer, and history added in 3.4 |
 | Phase 2.1 shell + theme | **Completed** | `ThemeProvider`, `localStorage`, FOUC script, layout chrome |
 | Phase 2.2 UI primitives | **Completed** | `components/*`; `classNames` helper; `buttonStyles.ts` shared by Button and links |
@@ -169,7 +169,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | **Latest commit (verified)** | `a5b8ad5` — Phase 3.4 pass-and-play gameplay screen |
 | **Prior web milestone** | `e8417f3` — Phase 3.3 dictionary load, session bootstrap, and starting word |
 | **Prior engine milestone** | `a7be102` — game session layer and duplicate-round guards |
-| **Working tree (at inspection)** | Phase 3.4 is committed. Untracked design-reference images for round result, match result, and settings remain local and untracked while those registry entries are still Pending. |
+| **Working tree (at inspection)** | Phase 3.4 is committed. Round-result, match-result, and settings reference images are tracked; the registry still marks those screens Pending. |
 
 No sensitive credentials observed in tracked files during this inspection.
 
