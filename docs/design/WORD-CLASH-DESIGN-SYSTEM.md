@@ -31,8 +31,8 @@ Before implementing or materially changing a screen, check the registry below an
 | Screen | Reference file | Status |
 |---|---|---|
 | Home | `references/home-light-dark.webp` | Available |
-| Game Setup | `references/game-setup-light-dark.webp` | Pending |
-| Player Setup | `references/player-setup-light-dark.webp` | Pending |
+| Game Setup | `references/game-setup-light-dark.webp` | Available |
+| Player Setup | `references/player-setup-light-dark.webp` | Available |
 | Gameplay | `references/gameplay-light-dark.webp` | Pending |
 | Round Result | `references/round-result-light-dark.webp` | Pending |
 | Match Result | `references/match-result-light-dark.webp` | Pending |

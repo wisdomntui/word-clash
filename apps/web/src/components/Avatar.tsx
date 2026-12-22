@@ -4,6 +4,7 @@ export type AvatarProps = {
   name: string;
   size?: 'sm' | 'md';
   className?: string;
+  colorClassName?: string;
 };
 
 function initialsFromName(name: string): string {
@@ -25,7 +26,12 @@ const sizeClasses = {
   md: 'size-11 text-sm',
 } as const;
 
-export function Avatar({name, size = 'md', className}: AvatarProps) {
+export function Avatar({
+  name,
+  size = 'md',
+  className,
+  colorClassName = 'bg-surface-muted text-text',
+}: AvatarProps) {
   const initials = initialsFromName(name);
 
   return (
@@ -33,7 +39,8 @@ export function Avatar({name, size = 'md', className}: AvatarProps) {
       aria-hidden
       className={classNames(
         'inline-flex shrink-0 items-center justify-center rounded-full',
-        'bg-surface-muted font-semibold text-text',
+        'font-semibold',
+        colorClassName,
         sizeClasses[size],
         className,
       )}

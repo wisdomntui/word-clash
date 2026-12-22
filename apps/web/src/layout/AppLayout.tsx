@@ -6,6 +6,7 @@ export type AppLayoutProps = {
   children: ReactNode;
   title?: string;
   showBack?: boolean;
+  backTo?: string;
   className?: string;
   /** Overrides page background on the outer shell (e.g. Home reference uses pure white). */
   shellClassName?: string;
@@ -15,6 +16,7 @@ export function AppLayout({
   children,
   title,
   showBack = false,
+  backTo = '/',
   className,
   shellClassName,
 }: AppLayoutProps) {
@@ -30,7 +32,7 @@ export function AppLayout({
           <header className="flex items-center gap-3 py-3">
             {showBack ? (
               <Link
-                to="/"
+                to={backTo}
                 className={classNames(
                   'w-12 text-sm font-medium text-primary',
                   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
