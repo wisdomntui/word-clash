@@ -1,6 +1,6 @@
 # Word Clash — Development Status
 
-**Last updated:** 2026-12-22 (leave-match confirmation uses an in-app modal)
+**Last updated:** 2026-12-27 (How to Play briefing persisted once per browser)
 
 This file records **implemented** progress so a new agent can continue without prior chat context. For rules, workflow, and product intent, see `AGENTS.md`. For the phased plan, see `WORD-CLASH-ROADMAP.md`. For Cursor behaviour, see `.cursor/rules/`. For UI visuals, see `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`.
 
@@ -34,7 +34,7 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 - Phase **2.2** is **done:** shared components under `apps/web/src/components/`.
 - Phase **3.1** is **committed** at `c775337`: `react-router-dom`, `AppLayout`, Home, Settings. Appearance is changed only on Settings. Home follows `docs/design/references/home-light-dark.webp` in structure and copy, but browser inspection still found visual gaps (logo stacking, blob placement, button radius).
 - Phase **3.2** is **committed:** `/setup` and `/players` collect rounds, turn time, and 2–6 player names in `PassAndPlaySetupProvider`. Review fixes raised setup tap targets to 44px.
-- Phase **3.3** is **committed:** the web app loads `packages/game-engine/data/words.txt` with Vite `?raw` and `parseDictionary`, `PassAndPlayProvider` creates a `GameSession` on Start Game, and `/start-word` lets the host type the first word. A valid word calls `startRound` and routes to `/play`. Review fixes clear the session when leaving `/play` for Home and guard duplicate Start Round submissions.
+- Phase **3.3** is **committed:** the web app loads `packages/game-engine/data/words.txt` with Vite `?raw` and `parseDictionary`, `PassAndPlayProvider` creates a `GameSession` on Start Game, and `/start-word` lets the host type the first word. A valid word calls `startRound`. The first time this browser starts a match, `/instructions` opens before the timer; later matches go straight to `/play`. Review fixes clear the session when leaving `/play` for Home and guard duplicate Start Round submissions.
 - Phase **3.4** is **committed:** `/play` shows the current word, players, timer, pass-and-play prompt, word input, and history. Valid moves call `submitSessionMove`. The UI countdown calls `expireSessionTurn` when time runs out. A completed round calls `completeRound` and opens placeholder `/round-result` or `/match-result` pages until 3.5. Review fixes recover a timer already at 0, keep a completed round retryable if `completeRound` fails, restore setup avatar tones, and freeze paused history times.
 - Phase **3.5** is **committed:** `/round-result` shows engine `scoreRound` points, ranks, and eliminations. After the last scheduled round the same screen offers **Final Scores**. Tied matches continue to sudden death, with copy on the result and starting-word screens. `/match-result` shows the engine winner and cumulative scores, **Play Again**, and **Back to Home**. Leaving a match from round results asks for confirmation. Review fixes list the sudden-death winner first even when another player has more points, and stalemate rows do not use the gold winner badge.
 
@@ -152,6 +152,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | Review fixes | **Run** — stalemate rows no longer use gold rank badges; a decisive round still highlights the winner; a completed 2-player match still shows Player 1 first with 3 pts |
 | Browser sudden-death inversion | **Run** — 3-player match tied 4–4–0; Player 3 won sudden death with 3 pts while Player 1 had 5 and Player 2 had 4. `/match-result` showed Player 3 Wins! and listed Player 3 first |
 | Leave-match modal | **Run** — `/play` Back opened the modal in light and dark; Stay and Escape kept the round; the timer stayed paused while open; Leave returned Home. `/round-result` Leave match used the same modal |
+| First-round briefing | **Run** (2026-12-22) — first starting word opened `/instructions` with no timer; Start playing opened `/play`; round 2 went straight to `/play`; light and dark. **Once per browser:** `localStorage` key `word-clash-briefing-seen`; only **Start playing** persists; new/abandoned matches do not reset. **Not re-run:** second-match skip and reload after acknowledge (verify locally: clear key → briefing once → Play Again skips `/instructions`) |
 
 **Previous 3.4 verification (2026-12-22):**
 

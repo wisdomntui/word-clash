@@ -18,6 +18,7 @@ export function StartWordPage() {
     dictionaryError,
     session,
     lastCompletedRound,
+    briefingSeen,
     startRoundWithWord,
   } = usePassAndPlay();
   const [startingWord, setStartingWord] = useState('');
@@ -55,7 +56,11 @@ export function StartWordPage() {
       return;
     }
 
-    navigate('/play');
+    const match = session?.match;
+    const firstRoundOfMatch =
+      match == null || (match.roundsPlayed === 0 && !match.suddenDeath);
+    const showBriefing = !briefingSeen && firstRoundOfMatch;
+    navigate(showBriefing ? '/instructions' : '/play');
   }
 
   return (

@@ -22,6 +22,8 @@ export type PassAndPlayContextValue = {
   dictionaryError: string | null;
   dictionary: WordDictionary | null;
   session: GameSession | null;
+  briefingSeen: boolean;
+  acknowledgeBriefing: () => void;
   wordHistory: WordHistoryEntry[];
   lastCompletedRound: RoundState | null;
   beginMatch: () => void;

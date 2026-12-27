@@ -19,6 +19,7 @@ import {
   type RoundActionOutcome,
   type StartRoundOutcome,
 } from './PassAndPlayContext.ts';
+import {persistBriefingSeen, readBriefingSeen} from './briefing.ts';
 import {moveErrorMessage, startingWordErrorMessage} from './session-messages.ts';
 import type {PassAndPlaySetup} from './setup-types.ts';
 import {usePassAndPlaySetup} from './usePassAndPlaySetup.ts';
@@ -64,6 +65,7 @@ export function PassAndPlayProvider({children}: {children: ReactNode}) {
   const {setup, setupConfirmed} = usePassAndPlaySetup();
   const [dictionaryState] = useState<DictionaryState>(readDictionary);
   const [session, setSession] = useState<GameSession | null>(null);
+  const [briefingSeen, setBriefingSeen] = useState(readBriefingSeen);
   const [wordHistory, setWordHistory] = useState<WordHistoryEntry[]>([]);
   const [lastCompletedRound, setLastCompletedRound] =
     useState<RoundState | null>(null);
@@ -114,6 +116,11 @@ export function PassAndPlayProvider({children}: {children: ReactNode}) {
     const pausedForMs =
       pauseStartedAtMs == null ? 0 : Date.now() - pauseStartedAtMs;
     return Date.now() - pausedAccumulatedMs - pausedForMs;
+  }
+
+  function acknowledgeBriefing() {
+    persistBriefingSeen();
+    setBriefingSeen(true);
   }
 
   function beginMatch() {
@@ -353,6 +360,8 @@ export function PassAndPlayProvider({children}: {children: ReactNode}) {
     dictionaryError: dictionaryState.error,
     dictionary: dictionaryState.dictionary,
     session,
+    briefingSeen,
+    acknowledgeBriefing,
     wordHistory,
     lastCompletedRound,
     beginMatch,
