@@ -1,16 +1,16 @@
 import {useState} from 'react';
 import {useNavigate} from 'react-router-dom';
-import {Avatar} from '../components/Avatar.tsx';
-import {Button} from '../components/Button.tsx';
-import {CloseIcon, PlusIcon} from '../components/setup/SetupIcons.tsx';
-import {SetupScreenHeader} from '../components/setup/SetupScreenHeader.tsx';
-import {classNames} from '../lib/classNames.ts';
-import {AppLayout} from '../layout/AppLayout.tsx';
-import {playerAvatarTone} from '../pass-and-play/player-tones.ts';
-import {validatePlayerSetup} from '../pass-and-play/setup-validation.ts';
-import {usePassAndPlay} from '../pass-and-play/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../pass-and-play/usePassAndPlaySetup.ts';
-import {MAX_PLAYERS, MIN_PLAYERS} from '../pass-and-play/setup-types.ts';
+import {Avatar} from '../components/common/Avatar.tsx';
+import {Button} from '../components/common/Button.tsx';
+import {CloseIcon, PlusIcon} from '../features/game-setup/components/SetupIcons.tsx';
+import {SetupScreenHeader} from '../features/game-setup/components/SetupScreenHeader.tsx';
+import {classNames} from '../utils/classNames.ts';
+import {AppLayout} from '../components/layout/AppLayout.tsx';
+import {playerAvatarTone} from '../utils/player-tones.ts';
+import {validatePlayerSetup} from '../features/player-setup/setup-validation.ts';
+import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
+import {MAX_PLAYERS, MIN_PLAYERS} from '../features/game-setup/setup-types.ts';
 
 export function PlayerSetupPage() {
   const navigate = useNavigate();

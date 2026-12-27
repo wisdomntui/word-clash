@@ -1,14 +1,14 @@
 import {useState} from 'react';
 import {Navigate, useNavigate} from 'react-router-dom';
-import {Button} from '../components/Button.tsx';
-import {LeaveMatchDialog} from '../components/LeaveMatchDialog.tsx';
-import {ChevronLeftIcon} from '../components/setup/SetupIcons.tsx';
-import {AppLayout} from '../layout/AppLayout.tsx';
-import {classNames} from '../lib/classNames.ts';
-import {SessionPhase} from '../lib/game-engine.ts';
-import {needsFirstRoundBriefing} from '../pass-and-play/briefing.ts';
-import {usePassAndPlay} from '../pass-and-play/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../pass-and-play/usePassAndPlaySetup.ts';
+import {Button} from '../components/common/Button.tsx';
+import {LeaveMatchDialog} from '../features/gameplay/components/LeaveMatchDialog.tsx';
+import {ChevronLeftIcon} from '../features/game-setup/components/SetupIcons.tsx';
+import {AppLayout} from '../components/layout/AppLayout.tsx';
+import {classNames} from '../utils/classNames.ts';
+import {SessionPhase} from '../services/game-engine.ts';
+import {needsFirstRoundBriefing} from '../features/gameplay/briefing.ts';
+import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
 
 const rules = [
   'Change exactly one letter. Keep the same length, use a real word, and do not repeat a word in the round.',

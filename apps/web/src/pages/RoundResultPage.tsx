@@ -1,20 +1,20 @@
 import {useState} from 'react';
 import {Navigate, useNavigate} from 'react-router-dom';
-import {Button} from '../components/Button.tsx';
-import {LeaveMatchDialog} from '../components/LeaveMatchDialog.tsx';
-import {CelebrationHeader} from '../components/results/CelebrationHeader.tsx';
-import {Scoreboard} from '../components/results/Scoreboard.tsx';
-import {ChevronLeftIcon} from '../components/setup/SetupIcons.tsx';
-import {AppLayout} from '../layout/AppLayout.tsx';
-import {classNames} from '../lib/classNames.ts';
-import {RoundEndReason, SessionPhase} from '../lib/game-engine.ts';
+import {Button} from '../components/common/Button.tsx';
+import {LeaveMatchDialog} from '../features/gameplay/components/LeaveMatchDialog.tsx';
+import {CelebrationHeader} from '../components/common/CelebrationHeader.tsx';
+import {Scoreboard} from '../components/common/Scoreboard.tsx';
+import {ChevronLeftIcon} from '../features/game-setup/components/SetupIcons.tsx';
+import {AppLayout} from '../components/layout/AppLayout.tsx';
+import {classNames} from '../utils/classNames.ts';
+import {RoundEndReason, SessionPhase} from '../services/game-engine.ts';
 import {
   formatRoundPoints,
   roundResultNote,
   roundStandingRows,
-} from '../pass-and-play/standings.ts';
-import {usePassAndPlay} from '../pass-and-play/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../pass-and-play/usePassAndPlaySetup.ts';
+} from '../features/round-result/standings.ts';
+import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
 
 export function RoundResultPage() {
   const navigate = useNavigate();

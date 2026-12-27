@@ -1,19 +1,19 @@
 import {useEffect, useRef, useState} from 'react';
 import {Navigate, useNavigate} from 'react-router-dom';
-import {Button} from '../components/Button.tsx';
-import {LeaveMatchDialog} from '../components/LeaveMatchDialog.tsx';
-import {GameplayHeader} from '../components/game/GameplayHeader.tsx';
-import {PlayerStrip} from '../components/game/PlayerStrip.tsx';
-import {TurnTimer} from '../components/game/TurnTimer.tsx';
-import {WordGuessForm} from '../components/game/WordGuessForm.tsx';
-import {WordHistory} from '../components/game/WordHistory.tsx';
-import {WordTiles} from '../components/game/WordTiles.tsx';
-import {AppLayout} from '../layout/AppLayout.tsx';
-import {RoundStatus, SessionPhase} from '../lib/game-engine.ts';
-import {needsFirstRoundBriefing} from '../pass-and-play/briefing.ts';
-import {useTurnTimer} from '../pass-and-play/useTurnTimer.ts';
-import {usePassAndPlay} from '../pass-and-play/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../pass-and-play/usePassAndPlaySetup.ts';
+import {Button} from '../components/common/Button.tsx';
+import {LeaveMatchDialog} from '../features/gameplay/components/LeaveMatchDialog.tsx';
+import {GameplayHeader} from '../features/gameplay/components/GameplayHeader.tsx';
+import {PlayerStrip} from '../features/gameplay/components/PlayerStrip.tsx';
+import {TurnTimer} from '../features/gameplay/components/TurnTimer.tsx';
+import {WordGuessForm} from '../features/gameplay/components/WordGuessForm.tsx';
+import {WordHistory} from '../features/gameplay/components/WordHistory.tsx';
+import {WordTiles} from '../features/gameplay/components/WordTiles.tsx';
+import {AppLayout} from '../components/layout/AppLayout.tsx';
+import {RoundStatus, SessionPhase} from '../services/game-engine.ts';
+import {needsFirstRoundBriefing} from '../features/gameplay/briefing.ts';
+import {useTurnTimer} from '../features/gameplay/useTurnTimer.ts';
+import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
 
 function roundTitle(
   roundsPlayed: number,

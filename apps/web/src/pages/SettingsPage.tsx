@@ -1,7 +1,7 @@
 import {useLocation} from 'react-router-dom';
-import {SettingsRow} from '../components/SettingsRow.tsx';
-import {AppLayout} from '../layout/AppLayout.tsx';
-import {ThemeToggle} from '../theme/ThemeToggle.tsx';
+import {SettingsRow} from '../components/common/SettingsRow.tsx';
+import {AppLayout} from '../components/layout/AppLayout.tsx';
+import {ThemeToggle} from '../components/common/ThemeToggle.tsx';
 
 type SettingsLocationState = {
   from?: string;

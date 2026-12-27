@@ -1,23 +1,23 @@
 import {Link, useNavigate} from 'react-router-dom';
-import {Button} from '../components/Button.tsx';
-import {SegmentedControl} from '../components/SegmentedControl.tsx';
+import {Button} from '../components/common/Button.tsx';
+import {SegmentedControl} from '../components/common/SegmentedControl.tsx';
 import {
   CalendarIcon,
   ChevronRightIcon,
   PlayersIcon,
   StopwatchIcon,
   TrophyIcon,
-} from '../components/setup/SetupIcons.tsx';
-import {SetupScreenHeader} from '../components/setup/SetupScreenHeader.tsx';
-import {classNames} from '../lib/classNames.ts';
-import {AppLayout} from '../layout/AppLayout.tsx';
-import {usePassAndPlaySetup} from '../pass-and-play/usePassAndPlaySetup.ts';
+} from '../features/game-setup/components/SetupIcons.tsx';
+import {SetupScreenHeader} from '../features/game-setup/components/SetupScreenHeader.tsx';
+import {classNames} from '../utils/classNames.ts';
+import {AppLayout} from '../components/layout/AppLayout.tsx';
+import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
 import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   ROUND_OPTIONS,
   TURN_SECONDS_OPTIONS,
-} from '../pass-and-play/setup-types.ts';
+} from '../features/game-setup/setup-types.ts';
 
 const roundOptions = ROUND_OPTIONS.map((value) => ({
   value: String(value),

@@ -1,9 +1,9 @@
 import {Link} from 'react-router-dom';
-import {HomeDecorativeBackground} from '../components/home/HomeDecorativeBackground.tsx';
-import {WordClashLogo} from '../components/home/WordClashLogo.tsx';
-import {buttonSurfaceClassName} from '../components/buttonStyles.ts';
-import {classNames} from '../lib/classNames.ts';
-import {AppLayout} from '../layout/AppLayout.tsx';
+import {HomeDecorativeBackground} from '../features/home/components/HomeDecorativeBackground.tsx';
+import {WordClashLogo} from '../features/home/components/WordClashLogo.tsx';
+import {buttonSurfaceClassName} from '../components/common/buttonStyles.ts';
+import {classNames} from '../utils/classNames.ts';
+import {AppLayout} from '../components/layout/AppLayout.tsx';
 
 const homePrimaryButtonClass = buttonSurfaceClassName({
   variant: 'primary',

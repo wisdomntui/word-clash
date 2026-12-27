@@ -1,14 +1,14 @@
 import {useState, type FormEvent} from 'react';
 import {Navigate, useNavigate} from 'react-router-dom';
-import {Button} from '../components/Button.tsx';
-import {Field} from '../components/Field.tsx';
-import {TextInput} from '../components/TextInput.tsx';
-import {SetupScreenHeader} from '../components/setup/SetupScreenHeader.tsx';
-import {AppLayout} from '../layout/AppLayout.tsx';
-import {SessionPhase} from '../lib/game-engine.ts';
-import {validatePlayerSetup} from '../pass-and-play/setup-validation.ts';
-import {usePassAndPlay} from '../pass-and-play/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../pass-and-play/usePassAndPlaySetup.ts';
+import {Button} from '../components/common/Button.tsx';
+import {Field} from '../components/common/Field.tsx';
+import {TextInput} from '../components/common/TextInput.tsx';
+import {SetupScreenHeader} from '../features/game-setup/components/SetupScreenHeader.tsx';
+import {AppLayout} from '../components/layout/AppLayout.tsx';
+import {SessionPhase} from '../services/game-engine.ts';
+import {validatePlayerSetup} from '../features/player-setup/setup-validation.ts';
+import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
 
 export function StartWordPage() {
   const navigate = useNavigate();

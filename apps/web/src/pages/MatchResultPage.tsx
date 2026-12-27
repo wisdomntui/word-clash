@@ -1,15 +1,15 @@
 import {Navigate, useNavigate} from 'react-router-dom';
-import {Button} from '../components/Button.tsx';
-import {CelebrationHeader} from '../components/results/CelebrationHeader.tsx';
-import {Scoreboard} from '../components/results/Scoreboard.tsx';
-import {AppLayout} from '../layout/AppLayout.tsx';
-import {SessionPhase} from '../lib/game-engine.ts';
+import {Button} from '../components/common/Button.tsx';
+import {CelebrationHeader} from '../components/common/CelebrationHeader.tsx';
+import {Scoreboard} from '../components/common/Scoreboard.tsx';
+import {AppLayout} from '../components/layout/AppLayout.tsx';
+import {SessionPhase} from '../services/game-engine.ts';
 import {
   formatMatchPoints,
   matchStandingRows,
-} from '../pass-and-play/standings.ts';
-import {usePassAndPlay} from '../pass-and-play/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../pass-and-play/usePassAndPlaySetup.ts';
+} from '../features/match-result/standings.ts';
+import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
 
 export function MatchResultPage() {
   const navigate = useNavigate();

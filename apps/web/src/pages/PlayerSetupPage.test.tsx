@@ -4,12 +4,12 @@ import {MemoryRouter, Route, Routes} from 'react-router-dom';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {createTestDictionary} from '../test/dictionary-fixture.ts';
 
-vi.mock('../lib/load-dictionary.ts', () => ({
+vi.mock('../services/load-dictionary.ts', () => ({
   loadDictionary: () => createTestDictionary(),
 }));
-import {PassAndPlayProvider} from '../pass-and-play/PassAndPlayProvider.tsx';
-import {PassAndPlaySetupProvider} from '../pass-and-play/PassAndPlaySetupProvider.tsx';
-import {ThemeProvider} from '../theme/ThemeProvider.tsx';
+import {PassAndPlayProvider} from '../features/gameplay/PassAndPlayProvider.tsx';
+import {PassAndPlaySetupProvider} from '../features/game-setup/PassAndPlaySetupProvider.tsx';
+import {ThemeProvider} from '../context/ThemeProvider.tsx';
 import {PlayerSetupPage} from './PlayerSetupPage.tsx';
 
 function renderPlayerSetup() {
