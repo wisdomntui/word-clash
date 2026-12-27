@@ -9,6 +9,7 @@ React + TypeScript + Vite frontend. Game rules live in `@word-clash/game-engine`
 | `pnpm dev` | Vite dev server with HMR |
 | `pnpm build` | Builds game-engine, typechecks, then production bundle |
 | `pnpm lint` | ESLint |
+| `pnpm test` | Vitest unit and component tests (happy-dom) |
 
 From the repo root: `pnpm dev:web`
 
