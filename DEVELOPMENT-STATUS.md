@@ -207,7 +207,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | Item | Value |
 |------|--------|
 | **Branch** | `main` |
-| **Latest commit (verified)** | `95276ff` — docs: DEVELOPMENT-STATUS and code-review skill (`09688eb` content) |
+| **Latest commit (verified)** | `c8594b5` — docs: DEVELOPMENT-STATUS and code-review skill for Phase 3 |
 | **Prior web milestones** | `5019243` — Vitest RTL; `174595e` — frontend.mdc; `1385693` — briefing; `113aab9` — leave modal; `f2b0f8e` — results |
 | **Prior engine milestone** | `a7be102` — game session layer and duplicate-round guards |
 | **Working tree (at inspection)** | Clean. |
