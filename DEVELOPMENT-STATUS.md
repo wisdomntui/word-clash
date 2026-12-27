@@ -1,6 +1,6 @@
 # Word Clash — Development Status
 
-**Last updated:** 2026-12-27 (Phase 3 committed through 3.6; milestones and code-review skill alignment)
+**Last updated:** 2026-12-27 (Phase 3 through 3.6; web layout aligned with `frontend.mdc`; doc/test-count sync)
 
 This file records **implemented** progress so a new agent can continue without prior chat context. For rules, workflow, and product intent, see `AGENTS.md`. For the phased plan, see `WORD-CLASH-ROADMAP.md`. For Cursor behaviour, see `.cursor/rules/`. For UI visuals, see `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`.
 
@@ -38,7 +38,7 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 - Phase **3.4** is **committed:** `/play` shows the current word, players, timer, pass-and-play prompt, word input, and history. Valid moves call `submitSessionMove`. The UI countdown calls `expireSessionTurn` when time runs out. A completed round calls `completeRound` and opens placeholder `/round-result` or `/match-result` pages until 3.5. Review fixes recover a timer already at 0, keep a completed round retryable if `completeRound` fails, restore setup avatar tones, and freeze paused history times.
 - Phase **3.5** is **committed:** `/round-result` shows engine `scoreRound` points, ranks, and eliminations. After the last scheduled round the same screen offers **Final Scores**. Tied matches continue to sudden death, with copy on the result and starting-word screens. `/match-result` shows the engine winner and cumulative scores, **Play Again**, and **Back to Home**. Leaving a match from round results asks for confirmation. Review fixes list the sudden-death winner first even when another player has more points, and stalemate rows do not use the gold winner badge.
 - Post-3.5 UX (committed): **`113aab9`** — in-app **Leave this match?** modal on `/play`, `/instructions`, and `/round-result`; timer pauses while open. **`1385693`** — first-match **`/instructions`** briefing; `localStorage` key `word-clash-briefing-seen` set only when the user taps **Start playing** (once per browser).
-- Phase **3.6** is **committed** at **`5019243`:** Vitest + React Testing Library under `apps/web` (`vitest.config.ts`, `src/test/` setup + dictionary fixture). Fifteen tests cover setup validation, `session-messages`, `PassAndPlayProvider` (start/submit, `expireTurn` through round recording, `recordCompletedRound` guard), and `PlayerSetupPage`. Uses **happy-dom** (not `jsdom`; see section G). Component/integration level only — not E2E.
+- Phase **3.6** is **committed** at **`5019243`:** Vitest + React Testing Library under `apps/web` (`vitest.config.ts`, `src/test/` setup + dictionary fixture). The original suite was fifteen tests (setup validation, `session-messages`, `PassAndPlayProvider`, `PlayerSetupPage`). **Current** `pnpm --filter web test` — **23 tests in 7 files**, including round/match standings and shared rank helpers added with the layout refactor. Uses **happy-dom** (not `jsdom`; see section G). Component/integration level only — not E2E.
 - **Frontend layout** follows **`frontend.mdc`:** `features/` (`game-setup`, `player-setup`, `gameplay`, `home`, `round-result`, `match-result`), `pages/`, `routes/`, `components/common/` + `components/layout/`, `context/`, `services/`, `utils/`, `config/`, and `styles/`. Session orchestration lives under `features/gameplay/`; match setup state under `features/game-setup/`.
 
 **Next logical milestone:** Tighten **Home** against `home-light-dark.webp`, optionally add thin **Playwright** match flows, or begin **Phase 4+** (API) when pass-and-play is signed off.
@@ -77,7 +77,7 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 | Design references | **Completed** | Home, Game Setup, Player Setup, Gameplay, Round Result, Match Result, Settings, and product overview are committed and Available in the registry |
 | Design system implementation | **In Progress** | Tokens + cross-screen primitives; gameplay tiles, timer, and history added in 3.4 |
 | Phase 2.1 shell + theme | **Completed** | `ThemeProvider`, `localStorage`, FOUC script, layout chrome |
-| Phase 2.2 UI primitives | **Completed** | `components/*`; `classNames` helper; `buttonStyles.ts` shared by Button and links |
+| Phase 2.2 UI primitives | **Completed** | `components/common/`; `utils/classNames.ts`; `buttonStyles.ts` shared by Button and links |
 | Pass-and-play (Phase 3) | **Completed** | 3.1–3.6 committed on `main`; see milestones `5019243`, `174595e`, `1385693`, `113aab9` |
 | CI / Docker (Phase 11) | **Not Started** | No `.github/` directory found at this inspection |
 | Persistence / online (Phases 5–7) | **Not Started** | |
@@ -97,7 +97,7 @@ Verified in source and/or tests (see section H):
 - **Web (Phase 3.4):** `/play` follows `docs/design/references/gameplay-light-dark.webp` for layout: round header, player strip, letter tiles, circular timer, lime Submit, and word history. `PassAndPlayProvider` wraps `submitSessionMove`, `expireSessionTurn`, and `completeRound`. Invalid moves stay on the turn with mapped `Reason` copy. The countdown uses wall-clock remaining time, pauses while `document.hidden` or while Settings is open, and reports expiry to the session layer. If remaining time is already 0 on resume, the timer expires once instead of stalling. After a completed round the app records the result and opens a temporary result placeholder. If `completeRound` fails, the completed round stays in session and `/play` shows a Retry screen instead of bouncing between `/play` and `/round-result`. Word-history relative times freeze while the turn timer is paused.
 - **Web (Phase 3.5, `df8e5fc`, `f2b0f8e`):** `/round-result` follows `docs/design/references/round-result-light-dark.webp` for trophy, title, ranked rows, and Next Round. Points come from engine `scoreRound` (3 / 1 / 0), not the sample +3 / +2 / +1 values in the image. Stalemates award 0 and do not use the gold winner badge. After a completed match the primary action is Final Scores. Tied scheduled rounds and sudden-death stalemates show sudden-death copy; `/start-word` uses a Sudden Death heading for those rounds. `/match-result` follows `docs/design/references/match-result-light-dark.webp` for crown, Final Scores, Play Again, and Back to Home. The title uses the winner’s name because pass-and-play is shared on one device. The match scoreboard lists the engine winner first even if sudden death leaves another player with more points. Play Again calls `beginMatch` and returns to `/start-word`. Leaving from round results confirms, then clears the session.
 - **Web (post-3.5, `113aab9`, `1385693`):** Leave-match confirmation modal; first-round instructions screen with once-per-browser persistence (see section H).
-- **Web (Phase 3.6, `5019243`):** Vitest + Testing Library; `vitest.config.ts` merges the Vite alias for game-engine source. Tests cover `validatePlayerSetup`, `session-messages`, `PassAndPlayProvider` (start/submit, `expireTurn` through round recording, `recordCompletedRound` guard), and `PlayerSetupPage`. Shared setup in `src/test/`. Not E2E — `useTurnTimer` UI and full multi-screen matches remain manual or future Playwright.
+- **Web (Phase 3.6, `5019243`; extended after layout refactor):** Vitest + Testing Library; `vitest.config.ts` merges the Vite alias for game-engine source. Tests cover `validatePlayerSetup`, `session-messages`, `PassAndPlayProvider` (start/submit, `expireTurn` through round recording, `recordCompletedRound` guard), `PlayerSetupPage`, plus `assignStandingRanks` and round/match standings helpers. Shared setup in `src/test/`. Not E2E — `useTurnTimer` UI and full multi-screen matches remain manual or future Playwright.
 - **Frontend rules (`174595e`):** Expanded `frontend.mdc` (folder responsibilities, placement process) and `AGENTS.md` cross-link for `apps/web`.
 - **Design (committed):** per-screen authority in `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`; `home-light-dark.webp`, `game-setup-light-dark.webp`, `player-setup-light-dark.webp`, `gameplay-light-dark.webp`, `round-result-light-dark.webp`, `match-result-light-dark.webp`, `settings-light-dark.webp`, and `product-overview.webp`.
 - **Tooling:** Game-engine Vitest; web Vitest + Testing Library (`apps/web` `pnpm test`); TypeScript builds with `rewriteRelativeImportExtensions` on the engine; API/web TypeScript builds.
@@ -179,11 +179,11 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | Browser settings pause | **Run** — opening Settings from `/play` and returning kept remaining time; history “s ago” labels did not jump forward during the pause |
 | Browser setup avatars | **Run** — player setup restored the original tone palette (primary, warning, accent, success, danger, muted) in light and dark |
 
-**Run on 2026-12-27** (Phase 3.6 UI tests):
+**Run on 2026-12-27** (Phase 3.6 UI tests; counts refreshed after layout refactor):
 
 | Check | Result |
 |-------|--------|
-| `pnpm --filter web test` | **Pass** — 15 tests (setup validation, session copy, `PassAndPlayProvider`, `PlayerSetupPage`) |
+| `pnpm --filter web test` | **Pass** — 23 tests in 7 files (setup validation, session copy, `PassAndPlayProvider`, `PlayerSetupPage`, round/match standings, `assignStandingRanks`) |
 | `pnpm --filter web lint` | **Pass** |
 | `pnpm --filter web exec tsc -b` | **Pass** |
 | `pnpm --filter web build` | **Pass** (Node 22.0.0 warns; Vite wants 20.19+ or 22.12+) |
