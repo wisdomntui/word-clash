@@ -1,6 +1,6 @@
 # Word Clash — Web
 
-React + TypeScript + Vite frontend. Game rules live in `@word-clash/game-engine`; import session and types from `src/lib/game-engine.ts` in UI code.
+React + TypeScript + Vite frontend. Game rules live in `@word-clash/game-engine`; import session APIs and types from `src/services/game-engine.ts` in UI code. Feature code lives under `src/features/`; shared UI under `src/components/common/` and `src/components/layout/` (see `.cursor/rules/frontend.mdc`).
 
 ## Scripts
 
@@ -24,4 +24,4 @@ Vite 8 uses Rolldown native optional bindings. Use Node **20.19+** or **22.12+**
 
 ## Theme
 
-Light/dark uses semantic CSS variables and a `dark` class on `<html>`. User choice is persisted in `localStorage` only after they use the Appearance control (not on first visit). The inline script in `index.html` avoids a flash of the wrong theme on load; keep it aligned with `src/theme/theme.ts`.
+Light/dark uses semantic CSS variables and a `dark` class on `<html>`. User choice is persisted in `localStorage` only after they use the Appearance control (not on first visit). The inline script in `index.html` avoids a flash of the wrong theme on load; keep it aligned with `src/config/theme.ts`.
