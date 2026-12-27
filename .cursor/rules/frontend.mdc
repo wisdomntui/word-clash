@@ -1,14 +1,183 @@
 ---
-description: Frontend standards for the Word Clash React application.
+description: Frontend architecture, folder structure, React and TypeScript standards for Word Clash.
 globs: "apps/web/**/*.{ts,tsx}"
 alwaysApply: false
 ---
 
 # Word Clash Frontend Rules
 
-Follow the root `AGENTS.md` and `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`. Inspect existing patterns before introducing new ones.
+These rules govern the structure and implementation of `apps/web`. Follow the root `AGENTS.md` and `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`. Inspect the existing codebase before introducing or changing patterns.
 
-## Visual reference and design-system compliance
+## 1. Required frontend folder structure
+
+Use the following structure as the default organisation for `apps/web`. Keep the established names and responsibilities consistent; do not invent alternative top-level folders for responsibilities already covered here.
+
+```text
+apps/web/
+├── public/
+├── src/
+│   ├── assets/
+│   │   ├── images/
+│   │   ├── fonts/
+│   │   └── icons/
+│   ├── components/
+│   │   ├── common/
+│   │   └── layout/
+│   ├── features/
+│   │   ├── home/
+│   │   ├── game-setup/
+│   │   ├── player-setup/
+│   │   ├── gameplay/
+│   │   ├── round-result/
+│   │   ├── match-result/
+│   │   └── settings/
+│   ├── pages/
+│   ├── routes/
+│   ├── hooks/
+│   ├── context/
+│   ├── store/
+│   ├── services/
+│   ├── utils/
+│   ├── types/
+│   ├── styles/
+│   ├── config/
+│   ├── test/
+│   ├── App.tsx
+│   └── main.tsx
+├── index.html
+└── package.json
+```
+
+This is the canonical target structure, not a requirement to create every directory immediately. Create a directory only when there is a real file or responsibility for it. Preserve useful existing project-specific directories when they have a clear, documented purpose; do not move files merely to make the tree look complete.
+
+## 2. Folder responsibilities and placement rules
+
+### `assets/`
+Static frontend assets such as images, fonts, and icons. Keep assets in the appropriate subfolder. Do not place React components or application logic here.
+
+### `components/`
+Reusable presentation components used by multiple features.
+
+- `components/common/`: shared UI elements such as buttons, inputs, dialogs, badges, and cards.
+- `components/layout/`: application-wide structural elements such as headers, navigation, page shells, and footers.
+- Components used by only one feature belong in that feature's `components/` directory, not in this shared folder.
+- When a shared component has several related files, give it its own named folder (for example, `components/common/Button/`) and keep its implementation, tests, styles, and related subcomponents together.
+
+### `features/`
+Feature/domain-oriented application modules. Keep feature-specific code together rather than scattering it across global folders.
+
+Use the existing Word Clash feature names where applicable: `home`, `game-setup`, `player-setup`, `gameplay`, `round-result`, `match-result`, and `settings`.
+
+A feature may contain only the subfolders it actually needs, for example:
+
+```text
+features/gameplay/
+├── components/
+├── hooks/
+├── services/
+├── types/
+└── index.ts
+```
+
+- Feature-only components, hooks, services, types, and state logic stay inside that feature.
+- Do not create empty subfolders.
+- Do not duplicate a feature's implementation in global `components/`, `hooks/`, or `services/`.
+- Extract code to a shared location only when it is genuinely used by multiple features.
+
+### `pages/`
+Route-level page components that compose feature modules and shared components.
+
+- Keep page components focused on route composition and page-level orchestration.
+- Do not put reusable UI components or feature business logic here.
+- A page may be a thin composition of a feature's exported components.
+- Do not create a second copy of a page inside both `pages/` and `features/`.
+
+### `routes/`
+Routing configuration, route definitions, and route guards. Do not place page UI or general application state here.
+
+### `hooks/`
+Custom hooks genuinely shared across multiple features. Feature-specific hooks belong in the relevant feature's `hooks/` directory. Do not put ordinary utility functions here.
+
+### `context/`
+React Context definitions and providers shared at the application level. Use this exact directory name: `context/` (singular).
+
+- Context modules belong here; do not place them directly in `src/`, `components/`, `features/`, or `providers/`.
+- Feature-scoped context, if genuinely required, belongs inside that feature.
+- Do not use Context as a default replacement for local state or a dedicated state store.
+- Compose application-wide providers in the existing app entry/provider composition point; do not create competing provider registries.
+
+### `store/`
+Configuration and modules for a global state-management solution, if one is actually adopted and needed.
+
+- Keep feature-owned state modules close to their feature unless they are truly global.
+- Do not create a store or add a state library just to mirror state already owned by React, the game engine, or the API.
+- Do not duplicate game-engine state transitions or rules in the frontend store.
+
+### `services/`
+Frontend API clients and integrations shared across features. Feature-specific API calls belong in the relevant feature's `services/` directory. Follow the existing API client; do not create competing clients.
+
+### `utils/`
+Pure, reusable helper functions shared across features. Feature-specific helpers stay inside their feature. Do not use `utils/` as a miscellaneous dumping ground.
+
+### `types/`
+Types shared across multiple frontend features. Feature-specific types stay inside the relevant feature. Reuse domain types from `@word-clash/game-engine` instead of redefining them.
+
+### `styles/`
+Global styles, Tailwind entry styles, and global theme/style definitions. Component-specific styling should remain with the component or follow the established styling convention.
+
+### `config/`
+Frontend application configuration that is safe to expose to the browser. Never put secrets or server-only configuration here.
+
+### `test/`
+Shared test setup, test utilities, and reusable mocks. Keep individual test files colocated with the implementation they test unless an existing, deliberate project convention says otherwise.
+
+## 3. File organisation and naming
+
+- Use `.ts` for TypeScript modules and `.tsx` for React components. Do not add `.js` or `.jsx` application source.
+- Use clear, descriptive names consistent with the surrounding code. React component files use PascalCase (for example, `GameSetupPage.tsx`); hooks use the `use` prefix (for example, `useTheme.ts`); tests use `.test.ts` or `.test.tsx`.
+- Keep a component's closely related implementation, test, styles, and subcomponents together when that makes ownership clear.
+- Use `index.ts` only as an intentional public entry point for a module. Avoid unnecessary barrel files and circular dependencies.
+- Use `.ts` extensions for relative imports where supported by the package configuration.
+- Do not create generic folders such as `misc/`, `common/`, `shared/`, `helpers/`, or `providers/` at the `src/` root when the defined structure already provides an appropriate location. `components/common/` is the designated shared UI folder.
+- Do not create a new top-level `src/` directory without first explaining why the existing structure cannot accommodate the responsibility and obtaining product-owner approval.
+
+## 4. Placement decision process
+
+Before creating a file or directory:
+
+1. Inspect the current `apps/web/src` tree and relevant neighbouring implementations.
+2. Decide whether the code is application-wide, shared across features, or owned by one feature.
+3. Place it in the corresponding directory defined above.
+4. Check whether an existing component, hook, service, context, type, or utility already fulfils the responsibility.
+5. Keep the change local; do not reorganise unrelated files.
+
+Use this decision order:
+
+- Used by one feature only → that feature's directory.
+- Shared presentation component → `components/common/` or `components/layout/`.
+- Shared React hook → `hooks/`.
+- Application-wide React Context → `context/`.
+- Truly global state configuration → `store/`.
+- Shared API integration → `services/`.
+- Shared pure helper → `utils/`.
+- Shared frontend type → `types/`.
+- Route-level composition → `pages/`; route configuration → `routes/`.
+
+If ownership is unclear, inspect similar code and explain the ambiguity before inventing a new convention.
+
+## 5. Structural verification
+
+Before completing a frontend task:
+
+- Review every new and moved file and confirm it is in the correct directory.
+- Check for duplicated responsibilities across feature and global folders.
+- Check that no unnecessary top-level directories or empty folders were introduced.
+- Check imports after any file move.
+- Report any intentional deviation from this structure and why it was necessary.
+
+Do not claim structural compliance if the directory tree was not inspected.
+
+## 6. Visual reference and design-system compliance
 
 Individual screen images in `docs/design/references/` are the authoritative visual specifications for their respective screens. The `product-overview.webp` image provides overall product context only and must not override an available individual screen reference.
 
@@ -25,7 +194,7 @@ Match the reference's visual identity and hierarchy: screen composition, typogra
 
 If a screen has no direct reference, use the closest established screen and shared component patterns. Do not invent a substantially different design. If product requirements require a visual deviation, keep it minimal and explain it.
 
-## Themes and responsive design
+## 7. Themes and responsive design
 
 - Support light and dark themes throughout the entire application, not only gameplay.
 - Light theme is the default unless the user explicitly chooses otherwise.
@@ -38,7 +207,7 @@ If a screen has no direct reference, use the closest established screen and shar
 - Adapt larger layouts deliberately; do not simply stretch a mobile layout or invent desktop designs that contradict the reference.
 - Keep gameplay-critical information and actions prominent. Prevent horizontal overflow and inaccessible controls.
 
-## Tailwind CSS
+## 8. Tailwind CSS
 
 - Use the existing Tailwind CSS v4 setup and established design tokens.
 - Use Tailwind utilities for normal layout, spacing, typography, borders, radii, shadows, and responsive behaviour.
@@ -49,7 +218,7 @@ If a screen has no direct reference, use the closest established screen and shar
 - Do not introduce another styling framework, component-library theme, or Tailwind reconfiguration without a clear requirement.
 - Do not add dependencies solely to compose class names or implement theming when existing project utilities suffice.
 
-## TypeScript
+## 9. TypeScript
 
 - All application source must be TypeScript: `.ts` for modules and `.tsx` for React components. Do not add `.js` or `.jsx` source files.
 - Use strict, explicit types at component, state, and API boundaries. Avoid `any`; use `unknown` and narrow it.
@@ -57,7 +226,7 @@ If a screen has no direct reference, use the closest established screen and shar
 - Use `.ts` extensions for relative imports where supported by the package configuration.
 - Reuse domain types from `@word-clash/game-engine`; do not redefine them in the UI.
 
-## Components and composition
+## 10. Components and composition
 
 - Keep components focused and give each a clear responsibility.
 - Prefer composition and reusable components when they improve clarity or remove meaningful duplication.
@@ -65,7 +234,7 @@ If a screen has no direct reference, use the closest established screen and shar
 - Keep presentation separate from data access and orchestration when that improves readability.
 - Keep game rules, scoring, turn decisions, and move validation out of components. Use the shared engine.
 
-## React state and effects
+## 11. React state and effects
 
 - Keep state close to where it is used. Avoid duplicated state; derive values when possible.
 - Keep rendering pure and do not mutate props, state, or shared objects.
@@ -75,7 +244,7 @@ If a screen has no direct reference, use the closest established screen and shar
 - Clean up subscriptions, listeners, and external resources created by effects.
 - Do not add `useMemo`, `useCallback`, or `React.memo` by default. Optimize when there is a measured or clear performance reason.
 
-## API communication
+## 12. API communication
 
 - Follow the existing API client and data-fetching conventions; do not create competing clients.
 - Treat network data as untrusted at runtime; TypeScript types do not validate JSON.
@@ -84,7 +253,7 @@ If a screen has no direct reference, use the closest established screen and shar
 - The server is authoritative for online game decisions. Client-side validation may improve feedback but must not determine outcomes.
 - Never expose server secrets or privileged configuration in frontend code.
 
-## Styling and accessibility
+## 13. Styling and accessibility
 
 - Prefer semantic HTML. Interactive controls need accessible names, keyboard support, and visible focus states.
 - Associate form labels and validation feedback with inputs. Do not communicate status through color alone.
@@ -92,7 +261,7 @@ If a screen has no direct reference, use the closest established screen and shar
 - Implement hover, pressed, focus-visible, disabled, loading, empty, and error states where relevant.
 - Ensure readable contrast in both themes and use appropriate touch target sizes.
 
-## Tests and performance
+## 14. Tests and performance
 
 - Test meaningful user-visible behavior, forms, game interactions, theme switching, persistence, and error states.
 - Avoid unnecessary renders, repeated requests, and expensive render-time work.
@@ -100,7 +269,7 @@ If a screen has no direct reference, use the closest established screen and shar
 - Run relevant tests, type checks, and builds. Report only checks actually run.
 - Before declaring a UI task complete, inspect the rendered result against the relevant reference in both themes and at relevant viewport sizes where possible. Report any visual deviations and checks that could not be performed.
 
-## Change discipline
+## 15. Change discipline
 
 - Make the smallest coherent change that meets the requirement.
 - Avoid unrelated refactors and dependencies unless justified.

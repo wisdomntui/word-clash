@@ -123,6 +123,8 @@ adding material dependencies.
 
 ### Frontend
 
+- For all changes under `apps/web`, follow `.cursor/rules/frontend.mdc`. That rule is the authoritative source for frontend folder structure, file placement, React conventions, and frontend-specific implementation standards.
+- Do not create new top-level frontend directories or place files arbitrarily. Use the folder responsibilities and placement decision process in `frontend.mdc`.
 -   Keep presentation components separate from game/session logic.
 -   Use the shared engine for rule-related decisions rather than
     reimplementing rules in React.
