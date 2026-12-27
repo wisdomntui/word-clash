@@ -24,14 +24,14 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 
 ## B. Current Development Phase
 
-**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1** through **3.6** **committed** on `main`. Roadmap exit criteria for local pass-and-play and critical-flow automated tests are met for the current Vitest/RTL slice; **Home visual polish**, optional **E2E**, and **`features/` migration** are follow-ups, not blockers. **Phase 4+** (API) is the next major product slice when pass-and-play is signed off.
+**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1** through **3.6** **committed** on `main`. Roadmap exit criteria for local pass-and-play and critical-flow automated tests are met for the current Vitest/RTL slice; **Home visual polish** and optional **E2E** are follow-ups, not blockers. **Phase 4+** (API) is the next major product slice when pass-and-play is signed off.
 
 **Why:**
 
 - Phase 1 core engine behaviour (words, rounds, scoring, match, session orchestration) is **implemented and tested** in `packages/game-engine`.
 - Phase 1.6 (production dictionary strategy) is **not** done; only a placeholder word list exists.
 - Phase **2.1** is **done:** semantic theme tokens, persisted light/dark (on user toggle), app shell, `@word-clash/game-engine` wired.
-- Phase **2.2** is **done:** shared components under `apps/web/src/components/`.
+- Phase **2.2** is **done:** shared components under `apps/web/src/components/common/` and layout under `components/layout/`.
 - Phase **3.1** is **committed** at `c775337`: `react-router-dom`, `AppLayout`, Home, Settings. Appearance is changed only on Settings. Home follows `docs/design/references/home-light-dark.webp` in structure and copy, but browser inspection still found visual gaps (logo stacking, blob placement, button radius).
 - Phase **3.2** is **committed:** `/setup` and `/players` collect rounds, turn time, and 2–6 player names in `PassAndPlaySetupProvider`. Review fixes raised setup tap targets to 44px.
 - Phase **3.3** is **committed:** the web app loads `packages/game-engine/data/words.txt` with Vite `?raw` and `parseDictionary`, `PassAndPlayProvider` creates a `GameSession` on Start Game, and `/start-word` lets the host type the first word. A valid word calls `startRound`. The first time this browser starts a match, `/instructions` opens before the timer; later matches go straight to `/play`. Review fixes clear the session when leaving `/play` for Home and guard duplicate Start Round submissions.
@@ -39,7 +39,7 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 - Phase **3.5** is **committed:** `/round-result` shows engine `scoreRound` points, ranks, and eliminations. After the last scheduled round the same screen offers **Final Scores**. Tied matches continue to sudden death, with copy on the result and starting-word screens. `/match-result` shows the engine winner and cumulative scores, **Play Again**, and **Back to Home**. Leaving a match from round results asks for confirmation. Review fixes list the sudden-death winner first even when another player has more points, and stalemate rows do not use the gold winner badge.
 - Post-3.5 UX (committed): **`113aab9`** — in-app **Leave this match?** modal on `/play`, `/instructions`, and `/round-result`; timer pauses while open. **`1385693`** — first-match **`/instructions`** briefing; `localStorage` key `word-clash-briefing-seen` set only when the user taps **Start playing** (once per browser).
 - Phase **3.6** is **committed** at **`5019243`:** Vitest + React Testing Library under `apps/web` (`vitest.config.ts`, `src/test/` setup + dictionary fixture). Fifteen tests cover setup validation, `session-messages`, `PassAndPlayProvider` (start/submit, `expireTurn` through round recording, `recordCompletedRound` guard), and `PlayerSetupPage`. Uses **happy-dom** (not `jsdom`; see section G). Component/integration level only — not E2E.
-- **Frontend agent rules** expanded at **`174595e`:** `.cursor/rules/frontend.mdc` documents canonical `apps/web` folder responsibilities; `AGENTS.md` directs web work to that rule. The live app still uses established areas such as `pass-and-play/`, `lib/`, `theme/`, and `layout/` alongside `pages/` and `components/`; the rule treats the `features/` tree as a target, not a mandate to reorganize working code without cause.
+- **Frontend layout** follows **`frontend.mdc`:** `features/` (`game-setup`, `player-setup`, `gameplay`, `home`, `round-result`, `match-result`), `pages/`, `routes/`, `components/common/` + `components/layout/`, `context/`, `services/`, `utils/`, `config/`, and `styles/`. Session orchestration lives under `features/gameplay/`; match setup state under `features/game-setup/`.
 
 **Next logical milestone:** Tighten **Home** against `home-light-dark.webp`, optionally add thin **Playwright** match flows, or begin **Phase 4+** (API) when pass-and-play is signed off.
 
@@ -67,12 +67,12 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 | `apps/web` UI / pass-and-play screens | **Completed** | 3.1–3.5 screens + briefing + leave modal; Home visual polish still open |
 | Phase 3.1 navigation + Home/Settings | **Completed** | `/`, `/settings`; committed in `c775337` |
 | Phase 3.2 game + player setup | **Completed** | `/setup`, `/players`; setup draft in React context |
-| Phase 3.3 dictionary + starting word | **Completed** | `load-dictionary.ts`, `PassAndPlayProvider`, `/start-word` |
+| Phase 3.3 dictionary + starting word | **Completed** | `services/load-dictionary.ts`, `PassAndPlayProvider`, `/start-word` |
 | Phase 3.4 gameplay | **Completed** | `/play`, `useTurnTimer`, `submitSessionMove` / `expireSessionTurn`, gameplay components |
 | Phase 3.5 results, sudden death, rematch | **Completed** | `/round-result`, `/match-result`; committed in `df8e5fc` and `f2b0f8e` |
-| Web ↔ game-engine dependency | **Completed** | Pages import session APIs through `src/lib/game-engine.ts` |
-| Web automated tests (3.6) | **Completed** | Committed `5019243`; `pnpm --filter web test` — 15 tests; happy-dom |
-| Frontend structure rules | **Completed** | Committed `174595e` — `frontend.mdc` + `AGENTS.md`; preserves existing `pass-and-play/` layout |
+| Web ↔ game-engine dependency | **Completed** | UI imports session APIs through `src/services/game-engine.ts` |
+| Web automated tests (3.6) | **Completed** | Base suite committed `5019243`; `pnpm --filter web test` — 23 tests in 7 files (includes standings / rank helpers); happy-dom |
+| Frontend structure rules | **Completed** | `frontend.mdc` + `AGENTS.md`; web tree aligned with feature-based layout (see section G) |
 | Cursor code review skill | **Completed** | `.cursor/skills/word-clash-code-review/` — frontend structure checklist aligned with `frontend.mdc` |
 | Design references | **Completed** | Home, Game Setup, Player Setup, Gameplay, Round Result, Match Result, Settings, and product overview are committed and Available in the registry |
 | Design system implementation | **In Progress** | Tokens + cross-screen primitives; gameplay tiles, timer, and history added in 3.4 |
@@ -121,7 +121,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 2. **Optional testing:** Playwright (or similar) for one full local match; extend web tests for `useTurnTimer` if desired.
 3. **Phase 1.6 (when prioritised):** Choose production dictionary, license, versioning.
 4. **Phase 4+:** API structure beyond health, game routes, persistence — not started.
-5. **Optional structure:** Gradual `features/` migration under `frontend.mdc` when a slice justifies moves — not required for Phase 3 sign-off.
+5. **Optional polish:** `assets/images/` subfolder and thin `features/settings/` only if settings-only modules appear — not required for Phase 3 sign-off.
 
 ---
 
@@ -140,8 +140,8 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 - **TypeScript versions:** `game-engine` uses TS ^7; `apps/web` and `apps/api` use ~6.0.x — intentional split unless unified later.
 - **Root scripts:** No single `pnpm test` / `pnpm typecheck` for whole monorepo.
 - **API:** No `.env.example`, tests, or game-engine dependency.
-- **Web tests:** Component tests use `happy-dom` (not `jsdom`) because current `jsdom` hits an ESM `ERR_REQUIRE_ESM` with Node 22.0 in this workspace. Fifteen tests in four files; mocks `load-dictionary` in provider/page tests with `src/test/dictionary-fixture.ts`.
-- **Web frontend layout:** Canonical `features/` tree in `frontend.mdc` is a target; production code uses `pass-and-play/`, `pages/`, `components/`, `lib/`, `theme/`, `layout/` — intentional until feature-based migration.
+- **Web tests:** Component tests use `happy-dom` (not `jsdom`) because current `jsdom` hits an ESM `ERR_REQUIRE_ESM` with Node 22.0 in this workspace. Twenty-three tests in seven files (setup, session copy, provider, `PlayerSetupPage`, round/match standings, shared rank helper); mocks `load-dictionary` in provider/page tests with `src/test/dictionary-fixture.ts`.
+- **Web frontend layout:** Matches `frontend.mdc` — see bullet under section B (**Frontend layout**). Settings remains a thin `pages/SettingsPage.tsx` using shared components (no `features/settings/` yet).
 - **Web:** `apps/web/README.md` documents engine wiring, theme behaviour, `pnpm test`, and Rolldown optional-binding recovery.
 - **CI:** No `.github/` config found at this inspection.
 
