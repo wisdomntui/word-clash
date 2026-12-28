@@ -1,6 +1,6 @@
 # Word Clash — Development Status
 
-**Last updated:** 2026-12-27 (Phase 3 through 3.6; web layout aligned with `frontend.mdc`; doc/test-count sync)
+**Last updated:** 2026-12-27 (leave-match modal aligned to `gameplay-leave-match-light-dark.webp`)
 
 This file records **implemented** progress so a new agent can continue without prior chat context. For rules, workflow, and product intent, see `AGENTS.md`. For the phased plan, see `WORD-CLASH-ROADMAP.md`. For Cursor behaviour, see `.cursor/rules/`. For UI visuals, see `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`.
 
@@ -74,8 +74,8 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 | Web automated tests (3.6) | **Completed** | Base suite committed `5019243`; `pnpm --filter web test` — 23 tests in 7 files (includes standings / rank helpers); happy-dom |
 | Frontend structure rules | **Completed** | `frontend.mdc` + `AGENTS.md`; web tree aligned with feature-based layout (see section G) |
 | Cursor code review skill | **Completed** | `.cursor/skills/word-clash-code-review/` — frontend structure checklist aligned with `frontend.mdc` |
-| Design references | **Completed** | Home, Game Setup, Player Setup, Gameplay, Round Result, Match Result, Settings, and product overview are committed and Available in the registry |
-| Design system implementation | **In Progress** | Tokens + cross-screen primitives; gameplay tiles, timer, and history added in 3.4 |
+| Design references | **Completed** | Home, Game Setup, Player Setup, Gameplay, Gameplay leave match, Round Result, Match Result, Settings, and product overview are committed and Available in the registry |
+| Design system implementation | **In Progress** | Tokens + cross-screen primitives; gameplay tiles, timer, history (3.4); leave-match confirmation modal follows individual reference |
 | Phase 2.1 shell + theme | **Completed** | `ThemeProvider`, `localStorage`, FOUC script, layout chrome |
 | Phase 2.2 UI primitives | **Completed** | `components/common/`; `utils/classNames.ts`; `buttonStyles.ts` shared by Button and links |
 | Pass-and-play (Phase 3) | **Completed** | 3.1–3.6 committed on `main`; see milestones `5019243`, `174595e`, `1385693`, `113aab9` |
@@ -97,9 +97,10 @@ Verified in source and/or tests (see section H):
 - **Web (Phase 3.4):** `/play` follows `docs/design/references/gameplay-light-dark.webp` for layout: round header, player strip, letter tiles, circular timer, lime Submit, and word history. `PassAndPlayProvider` wraps `submitSessionMove`, `expireSessionTurn`, and `completeRound`. Invalid moves stay on the turn with mapped `Reason` copy. The countdown uses wall-clock remaining time, pauses while `document.hidden` or while Settings is open, and reports expiry to the session layer. If remaining time is already 0 on resume, the timer expires once instead of stalling. After a completed round the app records the result and opens a temporary result placeholder. If `completeRound` fails, the completed round stays in session and `/play` shows a Retry screen instead of bouncing between `/play` and `/round-result`. Word-history relative times freeze while the turn timer is paused.
 - **Web (Phase 3.5, `df8e5fc`, `f2b0f8e`):** `/round-result` follows `docs/design/references/round-result-light-dark.webp` for trophy, title, ranked rows, and Next Round. Points come from engine `scoreRound` (3 / 1 / 0), not the sample +3 / +2 / +1 values in the image. Stalemates award 0 and do not use the gold winner badge. After a completed match the primary action is Final Scores. Tied scheduled rounds and sudden-death stalemates show sudden-death copy; `/start-word` uses a Sudden Death heading for those rounds. `/match-result` follows `docs/design/references/match-result-light-dark.webp` for crown, Final Scores, Play Again, and Back to Home. The title uses the winner’s name because pass-and-play is shared on one device. The match scoreboard lists the engine winner first even if sudden death leaves another player with more points. Play Again calls `beginMatch` and returns to `/start-word`. Leaving from round results confirms, then clears the session.
 - **Web (post-3.5, `113aab9`, `1385693`):** Leave-match confirmation modal; first-round instructions screen with once-per-browser persistence (see section H).
+- **Web (leave-match visual):** `LeaveMatchDialog` and shared `Modal` confirmation variant follow `docs/design/references/gameplay-leave-match-light-dark.webp` (centered icon, copy, dismiss control, pill Stay/Leave actions; solid `bg-surface` panel per semantic tokens).
 - **Web (Phase 3.6, `5019243`; extended after layout refactor):** Vitest + Testing Library; `vitest.config.ts` merges the Vite alias for game-engine source. Tests cover `validatePlayerSetup`, `session-messages`, `PassAndPlayProvider` (start/submit, `expireTurn` through round recording, `recordCompletedRound` guard), `PlayerSetupPage`, plus `assignStandingRanks` and round/match standings helpers. Shared setup in `src/test/`. Not E2E — `useTurnTimer` UI and full multi-screen matches remain manual or future Playwright.
 - **Frontend rules (`174595e`):** Expanded `frontend.mdc` (folder responsibilities, placement process) and `AGENTS.md` cross-link for `apps/web`.
-- **Design (committed):** per-screen authority in `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`; `home-light-dark.webp`, `game-setup-light-dark.webp`, `player-setup-light-dark.webp`, `gameplay-light-dark.webp`, `round-result-light-dark.webp`, `match-result-light-dark.webp`, `settings-light-dark.webp`, and `product-overview.webp`.
+- **Design (committed):** per-screen authority in `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`; `home-light-dark.webp`, `game-setup-light-dark.webp`, `player-setup-light-dark.webp`, `gameplay-light-dark.webp`, `gameplay-leave-match-light-dark.webp`, `round-result-light-dark.webp`, `match-result-light-dark.webp`, `settings-light-dark.webp`, and `product-overview.webp`.
 - **Tooling:** Game-engine Vitest; web Vitest + Testing Library (`apps/web` `pnpm test`); TypeScript builds with `rewriteRelativeImportExtensions` on the engine; API/web TypeScript builds.
 - **Documentation (committed):** `AGENTS.md`, `WORD-CLASH-ROADMAP.md`, `DEVELOPMENT-STATUS.md`, design system, expanded `frontend.mdc`.
 - **Cursor:** `.cursor/rules/*` (including per-screen reference guidance and `frontend.mdc`); `.cursor/skills/word-clash-code-review/` (invoke `/word-clash-code-review`; includes **frontend structure compliance** vs `frontend.mdc`).
@@ -133,7 +134,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 - **Starting-word errors:** `createRound` / `startRound` still **throw** when the starting word is missing from the dictionary. The web provider catches that and maps it to inline copy. A typed engine result would be cleaner later.
 - **Result screens vs references:** Round and match results follow the individual screen layouts. Sample scores in `round-result-light-dark.webp` are +3 / +2 / +1; the UI shows engine scoring. Match result says “[name] Wins!” instead of “You Win!” because pass-and-play shares one device. Result avatars reuse initials rather than illustrated faces. Round results add a leave control that is not in the reference.
 - **Gameplay avatars:** the gameplay reference uses illustrated faces; the app reuses the existing initials `Avatar`.
-- **Leaving a match:** Back on `/play` and `/round-result` opens an in-app **Leave this match?** modal. Stay, Escape, or the overlay keeps the match. Leave clears the session and returns Home. The turn timer pauses while the modal is open.
+- **Leaving a match:** Back on `/play` and `/round-result` opens an in-app **Leave this match?** modal aligned to `gameplay-leave-match-light-dark.webp` (exit icon, centered copy, top-right close, pill Stay/Leave). Stay, Escape, the close control, or the overlay keeps the match. Leave clears the session and returns Home. The turn timer pauses while the modal is open.
 - **No starting-word screen reference:** `/start-word` follows setup-screen patterns because the design-system registry has no dedicated image for this step.
 - **`recordRoundResult`:** Callers must pass `roundInstanceId`; breaking change vs early commits — all in-repo callers updated.
 - **Stale `GameSession` references:** `completeRound` uses a `WeakMap` on object identity to block double-complete on the **same** session object; shallow clones or discarded return values can still be misused — callers must chain `session = result.session`.
@@ -178,6 +179,15 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | Browser round continuation | **Run** — completed round opened `/round-result`; Next round returned to `/start-word`; `dog` started Round 2 / 5 |
 | Browser settings pause | **Run** — opening Settings from `/play` and returning kept remaining time; history “s ago” labels did not jump forward during the pause |
 | Browser setup avatars | **Run** — player setup restored the original tone palette (primary, warning, accent, success, danger, muted) in light and dark |
+
+**Run on 2026-12-27** (leave-match modal visual alignment):
+
+| Check | Result |
+|-------|--------|
+| `pnpm --filter web lint` | **Pass** |
+| `pnpm --filter web exec tsc -b` | **Pass** |
+| `pnpm --filter web build` | **Pass** (Node 22.0.0 warns; Vite wants 20.19+ or 22.12+) |
+| Leave-match modal vs reference | **Run** — light and dark on `/instructions` Leave match; exit icon, centered copy, Close control, pill Stay/Leave; initial focus on Stay |
 
 **Run on 2026-12-27** (Phase 3.6 UI tests; counts refreshed after layout refactor):
 

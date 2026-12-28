@@ -1,12 +1,18 @@
 import {useEffect, useId, useRef, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
+import {CloseIcon} from '../../features/game-setup/components/SetupIcons.tsx';
 import {classNames} from '../../utils/classNames.ts';
+
+export type ModalVariant = 'default' | 'confirmation';
 
 export type ModalProps = {
   open: boolean;
   title: string;
   children: ReactNode;
   onClose: () => void;
+  variant?: ModalVariant;
+  icon?: ReactNode;
+  showCloseButton?: boolean;
 };
 
 const FOCUSABLE_SELECTOR = [
@@ -24,11 +30,20 @@ function focusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
-export function Modal({open, title, children, onClose}: ModalProps) {
+export function Modal({
+  open,
+  title,
+  children,
+  onClose,
+  variant = 'default',
+  icon,
+  showCloseButton = false,
+}: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
+  const isConfirmation = variant === 'confirmation';
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -45,8 +60,11 @@ export function Modal({open, title, children, onClose}: ModalProps) {
         : null;
 
     const dialog = dialogRef.current;
-    const firstFocusable = dialog ? focusableElements(dialog)[0] : undefined;
-    (firstFocusable ?? dialog)?.focus();
+    const focusable = dialog ? focusableElements(dialog) : [];
+    const initial =
+      focusable.find((element) => element.hasAttribute('data-modal-initial-focus')) ??
+      focusable[0];
+    (initial ?? dialog)?.focus();
 
     const root = document.getElementById('root');
     const previousOverflow = document.body.style.overflow;
@@ -66,15 +84,15 @@ export function Modal({open, title, children, onClose}: ModalProps) {
         return;
       }
 
-      const focusable = focusableElements(dialogRef.current);
-      if (focusable.length === 0) {
+      const trapped = focusableElements(dialogRef.current);
+      if (trapped.length === 0) {
         event.preventDefault();
         dialogRef.current.focus();
         return;
       }
 
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
+      const first = trapped[0];
+      const last = trapped[trapped.length - 1];
       const active = document.activeElement;
 
       if (event.shiftKey && active === first) {
@@ -119,14 +137,44 @@ export function Modal({open, title, children, onClose}: ModalProps) {
         aria-labelledby={titleId}
         tabIndex={-1}
         className={classNames(
-          'relative z-10 w-full max-w-md rounded-lg border border-border bg-surface p-5 shadow-sm',
+          'relative z-10 w-full max-w-md border border-border bg-surface',
           'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+          isConfirmation
+            ? 'rounded-2xl p-6 text-center shadow-lg'
+            : 'rounded-lg p-5 shadow-sm',
         )}
       >
-        <h2 id={titleId} className="text-lg font-bold tracking-tight text-text">
+        {isConfirmation && icon ? (
+          <div
+            className="mx-auto mb-4 inline-flex size-14 items-center justify-center rounded-2xl bg-surface-muted text-primary"
+            aria-hidden
+          >
+            {icon}
+          </div>
+        ) : null}
+        <h2
+          id={titleId}
+          className={classNames(
+            'text-lg font-bold tracking-tight text-text',
+            isConfirmation && 'px-6',
+          )}
+        >
           {title}
         </h2>
         <div className="mt-2">{children}</div>
+        {showCloseButton ? (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className={classNames(
+              'absolute top-4 right-4 inline-flex size-11 items-center justify-center rounded-md text-text',
+              'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+            )}
+          >
+            <CloseIcon />
+          </button>
+        ) : null}
       </div>
     </div>,
     document.body,
