@@ -11,9 +11,9 @@ import {WordTiles} from '../features/gameplay/components/WordTiles.tsx';
 import {AppLayout} from '../components/layout/AppLayout.tsx';
 import {RoundStatus, SessionPhase} from '../services/game-engine.ts';
 import {needsFirstRoundBriefing} from '../features/gameplay/briefing.ts';
-import {useTurnTimer} from '../features/gameplay/useTurnTimer.ts';
-import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
+import {useTurnTimer} from '../hooks/useTurnTimer.ts';
+import {usePassAndPlay} from '../hooks/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../hooks/usePassAndPlaySetup.ts';
 
 function roundTitle(
   roundsPlayed: number,

@@ -7,8 +7,8 @@ import {SetupScreenHeader} from '../features/game-setup/components/SetupScreenHe
 import {AppLayout} from '../components/layout/AppLayout.tsx';
 import {SessionPhase} from '../services/game-engine.ts';
 import {validatePlayerSetup} from '../features/player-setup/setup-validation.ts';
-import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
+import {usePassAndPlay} from '../hooks/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../hooks/usePassAndPlaySetup.ts';
 
 export function StartWordPage() {
   const navigate = useNavigate();

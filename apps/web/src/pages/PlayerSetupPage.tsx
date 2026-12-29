@@ -8,8 +8,8 @@ import {classNames} from '../utils/classNames.ts';
 import {AppLayout} from '../components/layout/AppLayout.tsx';
 import {playerAvatarTone} from '../utils/player-tones.ts';
 import {validatePlayerSetup} from '../features/player-setup/setup-validation.ts';
-import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
+import {usePassAndPlay} from '../hooks/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../hooks/usePassAndPlaySetup.ts';
 import {MAX_PLAYERS, MIN_PLAYERS} from '../features/game-setup/setup-types.ts';
 
 export function PlayerSetupPage() {

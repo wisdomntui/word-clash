@@ -8,8 +8,8 @@ import {
   formatMatchPoints,
   matchStandingRows,
 } from '../features/match-result/standings.ts';
-import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
+import {usePassAndPlay} from '../hooks/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../hooks/usePassAndPlaySetup.ts';
 
 export function MatchResultPage() {
   const navigate = useNavigate();

@@ -11,7 +11,7 @@ import {
 import {SetupScreenHeader} from '../features/game-setup/components/SetupScreenHeader.tsx';
 import {classNames} from '../utils/classNames.ts';
 import {AppLayout} from '../components/layout/AppLayout.tsx';
-import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
+import {usePassAndPlaySetup} from '../hooks/usePassAndPlaySetup.ts';
 import {
   MAX_PLAYERS,
   MIN_PLAYERS,

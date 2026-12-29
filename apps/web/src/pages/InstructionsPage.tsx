@@ -7,8 +7,8 @@ import {AppLayout} from '../components/layout/AppLayout.tsx';
 import {classNames} from '../utils/classNames.ts';
 import {SessionPhase} from '../services/game-engine.ts';
 import {needsFirstRoundBriefing} from '../features/gameplay/briefing.ts';
-import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
+import {usePassAndPlay} from '../hooks/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../hooks/usePassAndPlaySetup.ts';
 
 const rules = [
   'Change exactly one letter. Keep the same length, use a real word, and do not repeat a word in the round.',

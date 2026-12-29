@@ -13,8 +13,8 @@ import {
   roundResultNote,
   roundStandingRows,
 } from '../features/round-result/standings.ts';
-import {usePassAndPlay} from '../features/gameplay/usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../features/game-setup/usePassAndPlaySetup.ts';
+import {usePassAndPlay} from '../hooks/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../hooks/usePassAndPlaySetup.ts';
 
 export function RoundResultPage() {
   const navigate = useNavigate();

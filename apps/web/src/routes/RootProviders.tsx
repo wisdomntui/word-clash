@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
-import {PassAndPlaySetupProvider} from '../features/game-setup/PassAndPlaySetupProvider.tsx';
-import {PassAndPlayProvider} from '../features/gameplay/PassAndPlayProvider.tsx';
+import {PassAndPlaySetupProvider} from '../context/PassAndPlaySetupProvider.tsx';
+import {PassAndPlayProvider} from '../context/PassAndPlayProvider.tsx';
 
 export function RootProviders({children}: {children: ReactNode}) {
   return (
