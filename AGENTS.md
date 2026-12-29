@@ -299,9 +299,9 @@ includes:
 -   Shared game engine with word rules, history, dictionary
     creation/parsing, move validation, round creation, turn helpers,
     legal-move detection, round transitions, and round scoring.
--   A local `words.txt` dictionary was selected as the initial approach.
-    The dictionary is deliberately small/sample data at this stage; it
-    is not suitable for a production game.
+-   Production word validation uses `@word-clash/dictionary` (SCOWL ESDB size
+    60, en_GB-ise). `packages/game-engine/data/words.sample.txt` is a tiny
+    dev sample only.
 -   Vitest is used for game-engine tests.
 -   Match state and sudden-death scoring have been designed as the next
     engine capability, but their implementation status must be verified

@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
+    "@word-clash/dictionary": "workspace:*",
     "@word-clash/game-engine": "workspace:*",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

@@ -1,6 +1,6 @@
 /**
- * Pass-and-play E2E helpers. Word chains assume entries in
- * `packages/game-engine/data/words.txt` (e.g. cat → cot → cut).
+ * Pass-and-play E2E helpers. Word chains assume entries in the production
+ * SCOWL en_GB-ise list (`@word-clash/dictionary`, e.g. cat → cot → cut).
  */
 import {expect, type Page} from '@playwright/test';
 

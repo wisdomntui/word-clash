@@ -36,7 +36,7 @@ test.describe('game creation and player setup', () => {
 test.describe('word validation', () => {
   test('rejects an invalid starting word', async ({page}) => {
     await startNewMatch(page, {rounds: 3, turnSeconds: 30});
-    await page.getByLabel('Starting word').fill('zzz');
+    await page.getByLabel('Starting word').fill('xyzzy');
     await page.getByRole('button', {name: 'Start Round'}).click();
     await expect(
       page.getByText('That word is not in the dictionary.'),
@@ -50,7 +50,7 @@ test.describe('word validation', () => {
     await expect(page.getByText('Change exactly one letter.')).toBeVisible();
 
     await page.getByLabel('Enter a word').fill('');
-    await submitWord(page, 'cab');
+    await submitWord(page, 'caq');
     await expect(page.getByRole('alert')).toHaveText(
       'That word is not in the dictionary.',
     );

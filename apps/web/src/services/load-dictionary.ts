@@ -1,4 +1,4 @@
-import dictionaryText from '../../../../packages/game-engine/data/words.txt?raw';
+import dictionaryText from '@word-clash/dictionary/wordlist?raw';
 import {parseDictionary, type WordDictionary} from './game-engine.ts';
 
 export function loadDictionary(): WordDictionary {
