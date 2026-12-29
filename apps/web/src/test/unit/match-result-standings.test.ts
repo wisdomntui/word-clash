@@ -1,7 +1,10 @@
 import {describe, expect, it} from 'vitest';
 import {MatchStatus} from '../../services/game-engine.ts';
 import type {MatchState} from '../../services/game-engine.ts';
-import {formatMatchPoints, matchStandingRows} from './standings.ts';
+import {
+  formatMatchPoints,
+  matchStandingRows,
+} from '../../features/match-result/standings.ts';
 
 const players = [
   {id: 'p1', name: 'Ada'},

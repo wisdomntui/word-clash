@@ -3,8 +3,8 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   type SetupPlayer,
-} from '../game-setup/setup-types.ts';
-import {validatePlayerSetup} from './setup-validation.ts';
+} from '../../features/game-setup/setup-types.ts';
+import {validatePlayerSetup} from '../../features/player-setup/setup-validation.ts';
 
 function players(count: number, names?: string[]): SetupPlayer[] {
   return Array.from({length: count}, (_, index) => ({

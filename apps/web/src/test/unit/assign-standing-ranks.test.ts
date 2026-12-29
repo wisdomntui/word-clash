@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {assignStandingRanks} from './assign-standing-ranks.ts';
+import {assignStandingRanks} from '../../utils/assign-standing-ranks.ts';
 
 const ada = {id: 'p1', name: 'Ada'};
 const bob = {id: 'p2', name: 'Bob'};

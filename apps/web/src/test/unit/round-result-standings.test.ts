@@ -10,7 +10,7 @@ import {
   formatRoundPoints,
   roundResultNote,
   roundStandingRows,
-} from './standings.ts';
+} from '../../features/round-result/standings.ts';
 
 const players = [
   {id: 'p1', name: 'Ada'},

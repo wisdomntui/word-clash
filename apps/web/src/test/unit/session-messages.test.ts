@@ -1,6 +1,9 @@
 import {describe, expect, it} from 'vitest';
 import {Reason, SessionActionReason} from '../../services/game-engine.ts';
-import {moveErrorMessage, startingWordErrorMessage} from './session-messages.ts';
+import {
+  moveErrorMessage,
+  startingWordErrorMessage,
+} from '../../features/gameplay/session-messages.ts';
 
 describe('startingWordErrorMessage', () => {
   it('maps known rejection reasons to copy', () => {
