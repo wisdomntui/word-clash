@@ -2,6 +2,7 @@ import request from 'supertest';
 import {beforeAll, describe, expect, it} from 'vitest';
 import {createApp} from '../app.ts';
 import {loadEnv, resetEnvCacheForTests} from '../config/env.ts';
+import {getTestPrisma, getTestSessionStore} from '../test/test-database.ts';
 
 describe('health endpoints', () => {
   beforeAll(() => {
@@ -11,9 +12,15 @@ describe('health endpoints', () => {
     loadEnv(process.env, {force: true});
   });
 
+  function app() {
+    return createApp({
+      sessionStore: getTestSessionStore(),
+      prisma: getTestPrisma(),
+    });
+  }
+
   it('returns ok from /health', async () => {
-    const app = createApp();
-    const response = await request(app).get('/health');
+    const response = await request(app()).get('/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
@@ -23,8 +30,7 @@ describe('health endpoints', () => {
   });
 
   it('returns ready from /ready when the dictionary loads', async () => {
-    const app = createApp();
-    const response = await request(app).get('/ready');
+    const response = await request(app()).get('/ready');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
@@ -34,8 +40,7 @@ describe('health endpoints', () => {
   });
 
   it('returns dictionary metadata from /v1/dictionary', async () => {
-    const app = createApp();
-    const response = await request(app).get('/v1/dictionary');
+    const response = await request(app()).get('/v1/dictionary');
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({

@@ -2,7 +2,11 @@ import request from 'supertest';
 import {beforeAll, beforeEach, describe, expect, it} from 'vitest';
 import {createApp} from '../app.ts';
 import {loadEnv, resetEnvCacheForTests} from '../config/env.ts';
-import {InMemorySessionStore} from '../services/in-memory-session-store.ts';
+import {
+  getTestPrisma,
+  getTestSessionStore,
+  resetTestDatabase,
+} from '../test/test-database.ts';
 
 const players = [
   {id: 'p1', name: 'Ada'},
@@ -10,8 +14,6 @@ const players = [
 ];
 
 describe('session endpoints', () => {
-  let store: InMemorySessionStore;
-
   beforeAll(() => {
     resetEnvCacheForTests();
     process.env.NODE_ENV = 'test';
@@ -19,12 +21,15 @@ describe('session endpoints', () => {
     loadEnv(process.env, {force: true});
   });
 
-  beforeEach(() => {
-    store = new InMemorySessionStore();
+  beforeEach(async () => {
+    await resetTestDatabase();
   });
 
   function app() {
-    return createApp({sessionStore: store});
+    return createApp({
+      sessionStore: getTestSessionStore(),
+      prisma: getTestPrisma(),
+    });
   }
 
   async function createSession() {
