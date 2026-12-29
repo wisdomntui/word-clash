@@ -10,6 +10,12 @@ importers:
 
   apps/api:
     dependencies:
+      '@word-clash/dictionary':
+        specifier: workspace:*
+        version: link:../../packages/dictionary
+      '@word-clash/game-engine':
+        specifier: workspace:*
+        version: link:../../packages/game-engine
       express:
         specifier: ^5.3.0
         version: 5.3.0
@@ -32,6 +38,9 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@8.3.4(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+      '@word-clash/dictionary':
+        specifier: workspace:*
+        version: link:../../packages/dictionary
       '@word-clash/game-engine':
         specifier: workspace:*
         version: link:../../packages/game-engine
@@ -99,6 +108,22 @@ importers:
       vite:
         specifier: ^8.3.0
         version: 8.3.4(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
+      vitest:
+        specifier: ^5.0.4
+        version: 5.0.4(@types/node@24.19.2)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.3.4(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
+  packages/dictionary:
+    dependencies:
+      '@word-clash/game-engine':
+        specifier: workspace:*
+        version: link:../game-engine
+    devDependencies:
+      '@types/node':
+        specifier: ^24.13.3
+        version: 24.19.2
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
       vitest:
         specifier: ^5.0.4
         version: 5.0.4(@types/node@24.19.2)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.3.4(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
