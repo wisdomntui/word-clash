@@ -2,15 +2,15 @@ import {cleanup, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {MemoryRouter, Route, Routes} from 'react-router-dom';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {createTestDictionary} from '../test/dictionary-fixture.ts';
+import {createTestDictionary} from '../fixtures/dictionary-fixture.ts';
+import {PassAndPlayProvider} from '../../context/PassAndPlayProvider.tsx';
+import {PassAndPlaySetupProvider} from '../../context/PassAndPlaySetupProvider.tsx';
+import {ThemeProvider} from '../../context/ThemeProvider.tsx';
+import {PlayerSetupPage} from '../../pages/PlayerSetupPage.tsx';
 
-vi.mock('../services/load-dictionary.ts', () => ({
+vi.mock('../../services/load-dictionary.ts', () => ({
   loadDictionary: () => createTestDictionary(),
 }));
-import {PassAndPlayProvider} from '../features/gameplay/PassAndPlayProvider.tsx';
-import {PassAndPlaySetupProvider} from '../features/game-setup/PassAndPlaySetupProvider.tsx';
-import {ThemeProvider} from '../context/ThemeProvider.tsx';
-import {PlayerSetupPage} from './PlayerSetupPage.tsx';
 
 function renderPlayerSetup() {
   return render(

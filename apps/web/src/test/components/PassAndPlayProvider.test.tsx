@@ -2,11 +2,11 @@ import {renderHook, act} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {describe, expect, it, vi, beforeEach} from 'vitest';
 import {SessionPhase} from '../../services/game-engine.ts';
-import {createTestDictionary} from '../../test/dictionary-fixture.ts';
-import {PassAndPlayProvider} from './PassAndPlayProvider.tsx';
-import {PassAndPlaySetupProvider} from '../game-setup/PassAndPlaySetupProvider.tsx';
-import {usePassAndPlay} from './usePassAndPlay.ts';
-import {usePassAndPlaySetup} from '../game-setup/usePassAndPlaySetup.ts';
+import {createTestDictionary} from '../fixtures/dictionary-fixture.ts';
+import {PassAndPlayProvider} from '../../context/PassAndPlayProvider.tsx';
+import {PassAndPlaySetupProvider} from '../../context/PassAndPlaySetupProvider.tsx';
+import {usePassAndPlay} from '../../hooks/usePassAndPlay.ts';
+import {usePassAndPlaySetup} from '../../hooks/usePassAndPlaySetup.ts';
 
 vi.mock('../../services/load-dictionary.ts', () => ({
   loadDictionary: () => createTestDictionary(),

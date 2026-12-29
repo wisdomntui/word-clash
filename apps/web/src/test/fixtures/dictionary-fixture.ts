@@ -1,4 +1,4 @@
-import {parseDictionary, type WordDictionary} from '../services/game-engine.ts';
+import {parseDictionary, type WordDictionary} from '../../services/game-engine.ts';
 
 const TEST_DICTIONARY_TEXT = `cat
 cot
