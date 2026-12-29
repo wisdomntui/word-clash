@@ -1,0 +1,12 @@
+{
+  "id": "scowl-en-gb-ise-60",
+  "version": "6cf95fc691477e22",
+  "locale": "en-GB-ise",
+  "scowlSize": 60,
+  "wordCount": 88774,
+  "generatedAt": "2026-12-29",
+  "upstreamRelease": "rel-2026.02.25",
+  "upstreamAsset": "en-wl/wordlist ESDB scowl.db (rel-2026.02.25)",
+  "dataFile": "en-gb-ise-scowl-60.txt",
+  "generationMethod": "esdb-word-list-60-B-1"
+}

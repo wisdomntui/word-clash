@@ -1,0 +1,30 @@
+{
+  "name": "@word-clash/dictionary",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./wordlist": "./data/en-gb-ise-scowl-60.txt",
+    "./manifest.json": "./manifest.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "generate": "echo 'Set ESDB_ROOT and run ./scripts/generate-from-esdb.sh' && exit 1"
+  },
+  "dependencies": {
+    "@word-clash/game-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.4"
+  }
+}

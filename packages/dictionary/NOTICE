@@ -1,0 +1,10 @@
+Word Clash production word list
+
+Source: SCOWL / English Speller Database (ESDB), size 60, British English (-ise).
+Upstream release: rel-2026.02.25
+https://github.com/en-wl/wordlist/releases/tag/rel-2026.02.25
+
+The committed file data/en-gb-ise-scowl-60.txt is generated with:
+  ./scowl word-list 60 B 1
+from a built ESDB (`make` → scowl.db), then post-processed for alphabetic tokens only.
+See Copyright in this directory for license terms.
