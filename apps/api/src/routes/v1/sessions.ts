@@ -19,8 +19,8 @@ export function createSessionsRouter(service: GameSessionService): Router {
   router.post(
     '/sessions',
     validateRequest(createSessionBodySchema),
-    (req, res) => {
-      const result = service.createSession(req.body);
+    async (req, res) => {
+      const result = await service.createSession(req.body);
       res.status(201).json(result);
     },
   );
@@ -28,8 +28,8 @@ export function createSessionsRouter(service: GameSessionService): Router {
   router.get(
     '/sessions/:sessionId',
     validateRequest(sessionIdParamsSchema, 'params'),
-    (req, res) => {
-      const result = service.getSession(sessionIdFromParams(req.params));
+    async (req, res) => {
+      const result = await service.getSession(sessionIdFromParams(req.params));
       res.json(result);
     },
   );
@@ -38,8 +38,8 @@ export function createSessionsRouter(service: GameSessionService): Router {
     '/sessions/:sessionId/rounds',
     validateRequest(sessionIdParamsSchema, 'params'),
     validateRequest(startRoundBodySchema),
-    (req, res) => {
-      const result = service.startRound(
+    async (req, res) => {
+      const result = await service.startRound(
         sessionIdFromParams(req.params),
         req.body.startingWord,
       );
@@ -51,8 +51,8 @@ export function createSessionsRouter(service: GameSessionService): Router {
     '/sessions/:sessionId/moves',
     validateRequest(sessionIdParamsSchema, 'params'),
     validateRequest(submitMoveBodySchema),
-    (req, res) => {
-      const result = service.submitMove(
+    async (req, res) => {
+      const result = await service.submitMove(
         sessionIdFromParams(req.params),
         req.body.playerId,
         req.body.word,
@@ -64,8 +64,8 @@ export function createSessionsRouter(service: GameSessionService): Router {
   router.post(
     '/sessions/:sessionId/expire-turn',
     validateRequest(sessionIdParamsSchema, 'params'),
-    (req, res) => {
-      const result = service.expireTurn(sessionIdFromParams(req.params));
+    async (req, res) => {
+      const result = await service.expireTurn(sessionIdFromParams(req.params));
       res.json(result);
     },
   );
@@ -73,8 +73,10 @@ export function createSessionsRouter(service: GameSessionService): Router {
   router.post(
     '/sessions/:sessionId/complete-round',
     validateRequest(sessionIdParamsSchema, 'params'),
-    (req, res) => {
-      const result = service.completeRound(sessionIdFromParams(req.params));
+    async (req, res) => {
+      const result = await service.completeRound(
+        sessionIdFromParams(req.params),
+      );
       res.json(result);
     },
   );

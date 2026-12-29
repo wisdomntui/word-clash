@@ -1,6 +1,10 @@
 import type {ErrorRequestHandler} from 'express';
 import {ZodError} from 'zod';
 import {loadEnv} from '../config/env.ts';
+import {
+  ConcurrentSessionUpdateError,
+  InvalidStoredSessionError,
+} from '../errors/session-store-errors.ts';
 import {HttpError, validationError} from '../errors/http-errors.ts';
 import type {Logger} from '../logging/logger.ts';
 
@@ -33,6 +37,28 @@ export function createErrorHandler(logger: Logger): ErrorRequestHandler {
 
     if (err instanceof HttpError) {
       res.status(err.statusCode).json(err.toJSON());
+      return;
+    }
+
+    if (err instanceof InvalidStoredSessionError) {
+      res.status(500).json({
+        error: {
+          code: 'STORED_SESSION_INVALID',
+          message: err.message,
+          details: [],
+        },
+      });
+      return;
+    }
+
+    if (err instanceof ConcurrentSessionUpdateError) {
+      res.status(409).json({
+        error: {
+          code: 'SESSION_CONFLICT',
+          message: err.message,
+          details: [],
+        },
+      });
       return;
     }
 

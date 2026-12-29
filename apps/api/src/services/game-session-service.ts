@@ -13,11 +13,13 @@ import {
 import {getProductionDictionary} from '../dictionary.ts';
 import {
   domainError,
+  HttpError,
   notFoundError,
   validationError,
 } from '../errors/http-errors.ts';
 import {toSessionDto, type SessionDto} from '../lib/session-dto.ts';
-import {InMemorySessionStore} from './in-memory-session-store.ts';
+import {MatchEventType} from './match-event-types.ts';
+import type {SessionStore, StoredSession} from './session-store.ts';
 
 export interface SessionResponse {
   sessionId: string;
@@ -43,21 +45,38 @@ function rejectReason(reason: string): never {
   throw domainError(statusCode, code, reason);
 }
 
-function requireSession(
-  store: InMemorySessionStore,
+/** Only one production dictionary is loaded today; pins ensure deploys do not change word validity mid-match. */
+function assertDictionaryAvailableForSession(stored: StoredSession): void {
+  const {manifest} = getProductionDictionary();
+
+  if (
+    stored.dictionaryId !== manifest.id ||
+    stored.dictionaryVersion !== manifest.version
+  ) {
+    throw new HttpError(
+      503,
+      'DICTIONARY_MISMATCH',
+      'This match was created with a different dictionary version and cannot continue.',
+    );
+  }
+}
+
+async function requireSession(
+  store: SessionStore,
   sessionId: string,
-): GameSession {
-  const session = store.get(sessionId);
-  if (!session) {
+): Promise<StoredSession> {
+  const stored = await store.get(sessionId);
+  if (!stored) {
     throw notFoundError(`Session ${sessionId} was not found`);
   }
-  return session;
+  assertDictionaryAvailableForSession(stored);
+  return stored;
 }
 
 export class GameSessionService {
-  constructor(private readonly store: InMemorySessionStore) {}
+  constructor(private readonly store: SessionStore) {}
 
-  createSession(input: CreateGameSessionInput): SessionResponse {
+  async createSession(input: CreateGameSessionInput): Promise<SessionResponse> {
     let session: GameSession;
     try {
       session = createGameSession(input);
@@ -67,8 +86,21 @@ export class GameSessionService {
       throw validationError(message);
     }
 
+    const {manifest} = getProductionDictionary();
     const sessionId = randomUUID();
-    this.store.set(sessionId, session);
+    const record = {
+      dictionaryId: manifest.id,
+      dictionaryVersion: manifest.version,
+      session,
+    };
+
+    await this.store.create(sessionId, record, {
+      type: MatchEventType.SessionCreated,
+      payload: {
+        players: input.players,
+        roundsToPlay: input.roundsToPlay,
+      },
+    });
 
     return {
       sessionId,
@@ -76,21 +108,24 @@ export class GameSessionService {
     };
   }
 
-  getSession(sessionId: string): SessionResponse {
-    const session = requireSession(this.store, sessionId);
+  async getSession(sessionId: string): Promise<SessionResponse> {
+    const stored = await requireSession(this.store, sessionId);
     return {
       sessionId,
-      session: toSessionDto(session),
+      session: toSessionDto(stored.session),
     };
   }
 
-  startRound(sessionId: string, startingWord: string): SessionResponse {
-    const session = requireSession(this.store, sessionId);
+  async startRound(
+    sessionId: string,
+    startingWord: string,
+  ): Promise<SessionResponse> {
+    const stored = await requireSession(this.store, sessionId);
     const {dictionary} = getProductionDictionary();
 
     let result;
     try {
-      result = startRound(session, startingWord, dictionary);
+      result = startRound(stored.session, startingWord, dictionary);
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Unable to start round';
@@ -101,60 +136,103 @@ export class GameSessionService {
       rejectReason(result.reason);
     }
 
-    this.store.set(sessionId, result.session);
+    await this.store.save(
+      sessionId,
+      result.session,
+      {
+        type: MatchEventType.RoundStarted,
+        roundInstanceId: result.session.activeRoundInstanceId,
+        payload: {startingWord},
+      },
+      {expectedUpdatedAt: stored.updatedAt},
+    );
+
     return {
       sessionId,
       session: toSessionDto(result.session),
     };
   }
 
-  submitMove(
+  async submitMove(
     sessionId: string,
     playerId: string,
     word: string,
-  ): SessionResponse {
-    const session = requireSession(this.store, sessionId);
+  ): Promise<SessionResponse> {
+    const stored = await requireSession(this.store, sessionId);
     const {dictionary} = getProductionDictionary();
-    const result = submitSessionMove(session, playerId, word, dictionary);
+    const result = submitSessionMove(
+      stored.session,
+      playerId,
+      word,
+      dictionary,
+    );
 
     if (!result.accepted) {
       rejectReason(result.reason);
     }
 
-    this.store.set(sessionId, result.session);
+    await this.store.save(
+      sessionId,
+      result.session,
+      {
+        type: MatchEventType.MoveAccepted,
+        roundInstanceId: result.session.activeRoundInstanceId,
+        payload: {playerId, word},
+      },
+      {expectedUpdatedAt: stored.updatedAt},
+    );
+
     return {
       sessionId,
       session: toSessionDto(result.session),
     };
   }
 
-  expireTurn(sessionId: string): SessionResponse {
-    const session = requireSession(this.store, sessionId);
+  async expireTurn(sessionId: string): Promise<SessionResponse> {
+    const stored = await requireSession(this.store, sessionId);
     const {dictionary} = getProductionDictionary();
-    const result = expireSessionTurn(session, dictionary);
+    const result = expireSessionTurn(stored.session, dictionary);
 
     if (!result.accepted) {
       rejectReason(result.reason);
     }
 
-    this.store.set(sessionId, result.session);
+    await this.store.save(
+      sessionId,
+      result.session,
+      {
+        type: MatchEventType.TurnExpired,
+        roundInstanceId: result.session.activeRoundInstanceId,
+        payload: {},
+      },
+      {expectedUpdatedAt: stored.updatedAt},
+    );
+
     return {
       sessionId,
       session: toSessionDto(result.session),
     };
   }
 
-  completeRound(sessionId: string): SessionResponse {
-    const session = requireSession(this.store, sessionId);
-    const result = completeRound(session);
+  async completeRound(sessionId: string): Promise<SessionResponse> {
+    const stored = await requireSession(this.store, sessionId);
+    const result = completeRound(stored.session);
 
     if (!result.accepted) {
       rejectReason(result.reason);
     }
 
-    // Always store the returned session object so completeRound's WeakMap
-    // continues to guard against double-complete on the same reference.
-    this.store.set(sessionId, result.session);
+    await this.store.save(
+      sessionId,
+      result.session,
+      {
+        type: MatchEventType.RoundCompleted,
+        roundInstanceId: stored.session.activeRoundInstanceId,
+        payload: {},
+      },
+      {expectedUpdatedAt: stored.updatedAt},
+    );
+
     return {
       sessionId,
       session: toSessionDto(result.session),

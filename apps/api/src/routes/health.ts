@@ -1,7 +1,9 @@
+import type {PrismaClient} from '@prisma/client';
 import {Router} from 'express';
+import {assertDatabaseReady} from '../db/prisma.ts';
 import {getProductionDictionary} from '../dictionary.ts';
 
-export function createHealthRouter(): Router {
+export function createHealthRouter(prisma: PrismaClient): Router {
   const router = Router();
 
   router.get('/health', (_req, res) => {
@@ -11,9 +13,10 @@ export function createHealthRouter(): Router {
     });
   });
 
-  router.get('/ready', (_req, res) => {
+  router.get('/ready', async (_req, res) => {
     try {
       getProductionDictionary();
+      await assertDatabaseReady(prisma);
       res.json({
         status: 'ready',
         service: 'word-clash-api',
