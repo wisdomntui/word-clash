@@ -10,8 +10,21 @@ React + TypeScript + Vite frontend. Game rules live in `@word-clash/game-engine`
 | `pnpm build` | Builds game-engine, typechecks, then production bundle |
 | `pnpm lint` | ESLint |
 | `pnpm test` | Vitest unit and component tests (happy-dom) |
+| `pnpm test:e2e` | Playwright end-to-end tests (pass-and-play journeys) |
+| `pnpm test:e2e:ui` | Playwright UI mode (debug) |
 
-From the repo root: `pnpm dev:web`
+From the repo root: `pnpm dev:web`, `pnpm test:e2e:web`
+
+### Playwright (first time)
+
+From `apps/web`:
+
+```bash
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+Vitest specs live under `src/test/unit/` and `src/test/components/`; Playwright specs under `src/test/e2e/`. Shared fixtures: `src/test/fixtures/`. On E2E failure, open `playwright-report/` or run `pnpm exec playwright show-trace` on a trace under `test-results/`. Configuration: `playwright.config.ts` (mobile viewport, Vite `webServer`, trace/screenshot/video on failure).
 
 Vite 8 uses Rolldown native optional bindings. Use Node **20.19+** or **22.12+**. If `vite` fails with “Cannot find native binding”, run `pnpm install` from the repo root (do not add a platform-specific `@rolldown/binding-*` package to `apps/web`).
 

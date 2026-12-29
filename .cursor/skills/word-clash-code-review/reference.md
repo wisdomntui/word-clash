@@ -19,10 +19,10 @@ For frontend changes, read `.cursor/rules/frontend.mdc` and use it as the author
 | `apps/web/src/assets/` | Frontend assets such as images, fonts and icons | Assets placed in unrelated feature or source directories without a reason |
 | `apps/web/src/components/common/` | Reusable UI components shared across features | Feature-specific components incorrectly promoted to global shared components |
 | `apps/web/src/components/layout/` | Shared application layout components | Page- or feature-specific UI placed here without a clear reuse case |
-| `apps/web/src/features/<feature>/` | Components, hooks, services, types, tests and state owned by one feature | Feature-only code scattered into global directories or another feature |
+| `apps/web/src/features/<feature>/` | Components, services, types, and state owned by one feature | Feature-only code scattered into global directories or another feature; hooks or Vitest specs colocated here |
 | `apps/web/src/pages/` | Route-level page components | Page composition mixed with route configuration or low-level shared UI |
 | `apps/web/src/routes/` | Route configuration, guards and route-related definitions | Route definitions scattered across unrelated feature or component files |
-| `apps/web/src/hooks/` | Hooks genuinely shared across the application | Hooks used by only one feature placed globally without a reason |
+| `apps/web/src/hooks/` | All custom React hooks (context consumers, timers, and other `use*` hooks) | Hooks under `features/` or `context/`; non-hook utilities placed here |
 | `apps/web/src/context/` | Application-level React Context definitions and providers | Feature-scoped context unnecessarily made global |
 | `apps/web/src/store/` | Application-level shared state where a global store is justified | Introducing global state for isolated feature state or trivial local UI state |
 | `apps/web/src/services/` | Shared frontend service/API integration | Feature-specific service logic unnecessarily extracted globally |
@@ -30,13 +30,13 @@ For frontend changes, read `.cursor/rules/frontend.mdc` and use it as the author
 | `apps/web/src/types/` | Types shared across frontend features | Feature-specific types unnecessarily made global |
 | `apps/web/src/styles/` | Global styles and shared styling foundations | Component- or feature-specific styles placed globally without a reason |
 | `apps/web/src/config/` | Safe frontend configuration | Secrets or server-only configuration exposed to the client |
-| `apps/web/src/test/` | Shared test setup, utilities and mocks | Feature behavior tests moved here without following an established project convention |
+| `apps/web/src/test/` | Setup, fixtures, `unit/`, `components/`, and `e2e/` specs | Vitest or Playwright tests left colocated under `features/` or `pages/` |
 
 ### Frontend review checks
 
 - Check every added, moved or materially reorganized frontend file against its purpose and the directory responsibilities in `frontend.mdc`.
-- Prefer feature-local placement for code used by only one feature. Promote code to shared directories only when its reuse and ownership justify it.
-- Check whether tests are colocated with the source they test, unless the repository has an established and consistently applied alternative.
+- Prefer feature-local placement for code used by only one feature, except custom hooks (`hooks/`) and tests (`src/test/` per `frontend.mdc`). Promote other code to shared directories only when reuse and ownership justify it.
+- For `apps/web`, check that tests live under `src/test/unit/`, `src/test/components/`, or `src/test/e2e/` as documented in `frontend.mdc`.
 - Check imports and references after file moves; look for stale paths, duplicate implementations and unnecessary barrel files.
 - Identify new top-level directories or unusual nesting that lack a clear purpose or justification.
 - Identify unnecessary file movement or broad restructuring unrelated to the requested change.
@@ -68,7 +68,7 @@ For frontend changes, read `.cursor/rules/frontend.mdc` and use it as the author
 - Comments that restate code; missing tests for advertised behavior
 - "Should work" or checklist claims without command output
 - Frontend files placed in global/shared directories despite being owned by one feature
-- Feature-specific components, hooks, services or types scattered across unrelated features
+- Feature-specific components, services or types scattered across unrelated features; hooks or tests placed under `features/` against `frontend.mdc`
 - New frontend directory structures that duplicate existing conventions without a clear reason
 - Large frontend file moves or folder reorganizations that are unrelated to the requested feature
 

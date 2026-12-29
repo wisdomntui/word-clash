@@ -1,6 +1,6 @@
 # Word Clash — Development Status
 
-**Last updated:** 2026-12-27 (leave-match modal aligned to `gameplay-leave-match-light-dark.webp`)
+**Last updated:** 2026-12-29 (Phase 3.7 Playwright pass-and-play E2E)
 
 This file records **implemented** progress so a new agent can continue without prior chat context. For rules, workflow, and product intent, see `AGENTS.md`. For the phased plan, see `WORD-CLASH-ROADMAP.md`. For Cursor behaviour, see `.cursor/rules/`. For UI visuals, see `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`.
 
@@ -18,13 +18,13 @@ This file records **implemented** progress so a new agent can continue without p
 | `apps/web` | React + Vite + Tailwind CSS v4 UI |
 | `apps/api` | Express + TypeScript API (scaffold) |
 
-Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test script). `apps/web` adds `pnpm test` (Vitest) via its own `package.json`.
+Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web` adds `pnpm test` (Vitest) and `pnpm test:e2e` (Playwright) via its own `package.json`.
 
 ---
 
 ## B. Current Development Phase
 
-**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1** through **3.6** **committed** on `main`. Roadmap exit criteria for local pass-and-play and critical-flow automated tests are met for the current Vitest/RTL slice; **Home visual polish** and optional **E2E** are follow-ups, not blockers. **Phase 4+** (API) is the next major product slice when pass-and-play is signed off.
+**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1** through **3.6** committed on `main`. **3.7** (Playwright E2E) plus Vitest/test, `context/`, and `hooks/` layout changes are **implemented in the working tree** (pending commit). Once committed, roadmap exit criteria for local pass-and-play and critical-flow automated tests are met for the current unit/component and E2E slice. **Home visual polish** remains a follow-up. **Phase 4+** (API) is the next major product slice when pass-and-play is signed off.
 
 **Why:**
 
@@ -38,10 +38,11 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 - Phase **3.4** is **committed:** `/play` shows the current word, players, timer, pass-and-play prompt, word input, and history. Valid moves call `submitSessionMove`. The UI countdown calls `expireSessionTurn` when time runs out. A completed round calls `completeRound` and opens placeholder `/round-result` or `/match-result` pages until 3.5. Review fixes recover a timer already at 0, keep a completed round retryable if `completeRound` fails, restore setup avatar tones, and freeze paused history times.
 - Phase **3.5** is **committed:** `/round-result` shows engine `scoreRound` points, ranks, and eliminations. After the last scheduled round the same screen offers **Final Scores**. Tied matches continue to sudden death, with copy on the result and starting-word screens. `/match-result` shows the engine winner and cumulative scores, **Play Again**, and **Back to Home**. Leaving a match from round results asks for confirmation. Review fixes list the sudden-death winner first even when another player has more points, and stalemate rows do not use the gold winner badge.
 - Post-3.5 UX (committed): **`113aab9`** — in-app **Leave this match?** modal on `/play`, `/instructions`, and `/round-result`; timer pauses while open. **`1385693`** — first-match **`/instructions`** briefing; `localStorage` key `word-clash-briefing-seen` set only when the user taps **Start playing** (once per browser).
-- Phase **3.6** is **committed** at **`5019243`:** Vitest + React Testing Library under `apps/web` (`vitest.config.ts`, `src/test/` setup + dictionary fixture). The original suite was fifteen tests (setup validation, `session-messages`, `PassAndPlayProvider`, `PlayerSetupPage`). **Current** `pnpm --filter web test` — **23 tests in 7 files**, including round/match standings and shared rank helpers added with the layout refactor. Uses **happy-dom** (not `jsdom`; see section G). Component/integration level only — not E2E.
-- **Frontend layout** follows **`frontend.mdc`:** `features/` (`game-setup`, `player-setup`, `gameplay`, `home`, `round-result`, `match-result`), `pages/`, `routes/`, `components/common/` + `components/layout/`, `context/`, `services/`, `utils/`, `config/`, and `styles/`. Session orchestration lives under `features/gameplay/`; match setup state under `features/game-setup/`.
+- Phase **3.6** is **committed** at **`5019243`:** Vitest + React Testing Library under `apps/web` (`vitest.config.ts`, `src/test/` setup + dictionary fixture). **Current** `pnpm --filter web test` — **23 tests in 7 files**, including round/match standings and shared rank helpers. Uses **happy-dom** (not `jsdom`; see section G).
+- Phase **3.7** (pending commit) — Playwright under `apps/web/src/test/e2e/` with `playwright.config.ts` (Vite `webServer`, mobile viewport, failure traces). **`pnpm --filter web test:e2e`** — **12 tests in 4 files** covering setup/validation, turns/timeout elimination, a three-round match to winner, and leave-match confirm/cancel. Shared helpers in `src/test/e2e/helpers/pass-and-play.ts`; storage cleared per test.
+- **Frontend layout** follows **`frontend.mdc`:** `features/` (`game-setup`, `player-setup`, `gameplay`, `home`, `round-result`, `match-result`), `pages/`, `routes/`, `hooks/` (all custom hooks, including `useTurnTimer`), `context/` (theme and pass-and-play providers), `components/common/` + `components/layout/`, `services/`, `utils/`, `config/`, and `styles/`. Game-session and setup *logic* stays in `features/gameplay/` and `features/game-setup/`; providers and context objects live in `context/`.
 
-**Next logical milestone:** Tighten **Home** against `home-light-dark.webp`, optionally add thin **Playwright** match flows, or begin **Phase 4+** (API) when pass-and-play is signed off.
+**Next logical milestone:** Tighten **Home** against `home-light-dark.webp`, or begin **Phase 4+** (API) when pass-and-play is signed off. Extend Playwright when new critical journeys ship (sudden death via moves, online play in later phases).
 
 ---
 
@@ -71,14 +72,15 @@ Root `package.json` exposes `dev:web` and `dev:api` only (no repo-wide test scri
 | Phase 3.4 gameplay | **Completed** | `/play`, `useTurnTimer`, `submitSessionMove` / `expireSessionTurn`, gameplay components |
 | Phase 3.5 results, sudden death, rematch | **Completed** | `/round-result`, `/match-result`; committed in `df8e5fc` and `f2b0f8e` |
 | Web ↔ game-engine dependency | **Completed** | UI imports session APIs through `src/services/game-engine.ts` |
-| Web automated tests (3.6) | **Completed** | Base suite committed `5019243`; `pnpm --filter web test` — 23 tests in 7 files (includes standings / rank helpers); happy-dom |
+| Web automated tests (3.6) | **Completed** | `pnpm --filter web test` — 23 tests in 7 files; happy-dom |
+| Pass-and-play E2E (3.7) | **Completed (pending commit)** | `pnpm --filter web test:e2e` — 12 tests in 4 files under `apps/web/src/test/e2e/` |
 | Frontend structure rules | **Completed** | `frontend.mdc` + `AGENTS.md`; web tree aligned with feature-based layout (see section G) |
 | Cursor code review skill | **Completed** | `.cursor/skills/word-clash-code-review/` — frontend structure checklist aligned with `frontend.mdc` |
 | Design references | **Completed** | Home, Game Setup, Player Setup, Gameplay, Gameplay leave match, Round Result, Match Result, Settings, and product overview are committed and Available in the registry |
 | Design system implementation | **In Progress** | Tokens + cross-screen primitives; gameplay tiles, timer, history (3.4); leave-match confirmation modal follows individual reference |
 | Phase 2.1 shell + theme | **Completed** | `ThemeProvider`, `localStorage`, FOUC script, layout chrome |
 | Phase 2.2 UI primitives | **Completed** | `components/common/`; `utils/classNames.ts`; `buttonStyles.ts` shared by Button and links |
-| Pass-and-play (Phase 3) | **Completed** | 3.1–3.6 committed on `main`; see milestones `5019243`, `174595e`, `1385693`, `113aab9` |
+| Pass-and-play (Phase 3) | **Completed (3.7 pending commit)** | 3.1–3.6 on `main`; 3.7 Playwright + test/context/hooks layout in working tree; see `5019243`, `174595e`, `1385693`, `113aab9` |
 | CI / Docker (Phase 11) | **Not Started** | No `.github/` directory found at this inspection |
 | Persistence / online (Phases 5–7) | **Not Started** | |
 
@@ -98,10 +100,11 @@ Verified in source and/or tests (see section H):
 - **Web (Phase 3.5, `df8e5fc`, `f2b0f8e`):** `/round-result` follows `docs/design/references/round-result-light-dark.webp` for trophy, title, ranked rows, and Next Round. Points come from engine `scoreRound` (3 / 1 / 0), not the sample +3 / +2 / +1 values in the image. Stalemates award 0 and do not use the gold winner badge. After a completed match the primary action is Final Scores. Tied scheduled rounds and sudden-death stalemates show sudden-death copy; `/start-word` uses a Sudden Death heading for those rounds. `/match-result` follows `docs/design/references/match-result-light-dark.webp` for crown, Final Scores, Play Again, and Back to Home. The title uses the winner’s name because pass-and-play is shared on one device. The match scoreboard lists the engine winner first even if sudden death leaves another player with more points. Play Again calls `beginMatch` and returns to `/start-word`. Leaving from round results confirms, then clears the session.
 - **Web (post-3.5, `113aab9`, `1385693`):** Leave-match confirmation modal; first-round instructions screen with once-per-browser persistence (see section H).
 - **Web (leave-match visual):** `LeaveMatchDialog` and shared `Modal` confirmation variant follow `docs/design/references/gameplay-leave-match-light-dark.webp` (centered icon, copy, dismiss control, pill Stay/Leave actions; solid `bg-surface` panel per semantic tokens).
-- **Web (Phase 3.6, `5019243`; extended after layout refactor):** Vitest + Testing Library; `vitest.config.ts` merges the Vite alias for game-engine source. Tests cover `validatePlayerSetup`, `session-messages`, `PassAndPlayProvider` (start/submit, `expireTurn` through round recording, `recordCompletedRound` guard), `PlayerSetupPage`, plus `assignStandingRanks` and round/match standings helpers. Shared setup in `src/test/`. Not E2E — `useTurnTimer` UI and full multi-screen matches remain manual or future Playwright.
+- **Web (Phase 3.6, `5019243`; extended after layout refactor):** Vitest + Testing Library; `vitest.config.ts` merges the Vite alias for game-engine source. Tests cover `validatePlayerSetup`, `session-messages`, `PassAndPlayProvider` (start/submit, `expireTurn` through round recording, `recordCompletedRound` guard), `PlayerSetupPage`, plus `assignStandingRanks` and round/match standings helpers. Shared setup in `src/test/`.
+- **Web (Phase 3.7):** Playwright in `apps/web/src/test/e2e/` — setup through match completion, validation, timeout elimination (clock-controlled), leave-match flows. First-time: `pnpm exec playwright install chromium` from `apps/web`.
 - **Frontend rules (`174595e`):** Expanded `frontend.mdc` (folder responsibilities, placement process) and `AGENTS.md` cross-link for `apps/web`.
 - **Design (committed):** per-screen authority in `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`; `home-light-dark.webp`, `game-setup-light-dark.webp`, `player-setup-light-dark.webp`, `gameplay-light-dark.webp`, `gameplay-leave-match-light-dark.webp`, `round-result-light-dark.webp`, `match-result-light-dark.webp`, `settings-light-dark.webp`, and `product-overview.webp`.
-- **Tooling:** Game-engine Vitest; web Vitest + Testing Library (`apps/web` `pnpm test`); TypeScript builds with `rewriteRelativeImportExtensions` on the engine; API/web TypeScript builds.
+- **Tooling:** Game-engine Vitest; web Vitest + Testing Library + Playwright (`pnpm test`, `pnpm test:e2e`); TypeScript builds with `rewriteRelativeImportExtensions` on the engine; API/web TypeScript builds.
 - **Documentation (committed):** `AGENTS.md`, `WORD-CLASH-ROADMAP.md`, `DEVELOPMENT-STATUS.md`, design system, expanded `frontend.mdc`.
 - **Cursor:** `.cursor/rules/*` (including per-screen reference guidance and `frontend.mdc`); `.cursor/skills/word-clash-code-review/` (invoke `/word-clash-code-review`; includes **frontend structure compliance** vs `frontend.mdc`).
 
@@ -119,7 +122,7 @@ Verified in source and/or tests (see section H):
 Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 
 1. **Visual QA:** tighten Home light/dark against `docs/design/references/home-light-dark.webp`.
-2. **Optional testing:** Playwright (or similar) for one full local match; extend web tests for `useTurnTimer` if desired.
+2. **Testing follow-ups:** Sudden-death via moves in Playwright or engine session tests; optional Vitest coverage for `useTurnTimer` presentation edges.
 3. **Phase 1.6 (when prioritised):** Choose production dictionary, license, versioning.
 4. **Phase 4+:** API structure beyond health, game routes, persistence — not started.
 5. **Optional polish:** `assets/images/` subfolder and thin `features/settings/` only if settings-only modules appear — not required for Phase 3 sign-off.
@@ -141,7 +144,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 - **TypeScript versions:** `game-engine` uses TS ^7; `apps/web` and `apps/api` use ~6.0.x — intentional split unless unified later.
 - **Root scripts:** No single `pnpm test` / `pnpm typecheck` for whole monorepo.
 - **API:** No `.env.example`, tests, or game-engine dependency.
-- **Web tests:** Component tests use `happy-dom` (not `jsdom`) because current `jsdom` hits an ESM `ERR_REQUIRE_ESM` with Node 22.0 in this workspace. Twenty-three tests in seven files (setup, session copy, provider, `PlayerSetupPage`, round/match standings, shared rank helper); mocks `load-dictionary` in provider/page tests with `src/test/dictionary-fixture.ts`.
+- **Web tests:** Vitest specs under `src/test/unit/` and `src/test/components/`; Playwright under `src/test/e2e/`. Component tests use `happy-dom` (not `jsdom`). Mocks `load-dictionary` in provider/page tests with `src/test/fixtures/dictionary-fixture.ts`.
 - **Web frontend layout:** Matches `frontend.mdc` — see bullet under section B (**Frontend layout**). Settings remains a thin `pages/SettingsPage.tsx` using shared components (no `features/settings/` yet).
 - **Web:** `apps/web/README.md` documents engine wiring, theme behaviour, `pnpm test`, and Rolldown optional-binding recovery.
 - **CI:** No `.github/` config found at this inspection.
@@ -189,6 +192,17 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | `pnpm --filter web build` | **Pass** (Node 22.0.0 warns; Vite wants 20.19+ or 22.12+) |
 | Leave-match modal vs reference | **Run** — light and dark on `/instructions` Leave match; exit icon, centered copy, Close control, pill Stay/Leave; initial focus on Stay |
 
+**Run on 2026-12-29** (Phase 3.7 Playwright E2E):
+
+| Check | Result |
+|-------|--------|
+| `pnpm --filter @word-clash/game-engine test` | **Pass** — 69 tests |
+| `pnpm --filter @word-clash/game-engine typecheck` | **Pass** |
+| `pnpm --filter @word-clash/game-engine build` | **Pass** |
+| `pnpm --filter web test` | **Pass** — 23 tests |
+| `pnpm --filter web test:e2e` | **Pass** — 12 tests |
+| `pnpm --filter web build` | **Pass** (Node 22.0.0 warns; Vite wants 20.19+ or 22.12+) |
+
 **Run on 2026-12-27** (Phase 3.6 UI tests; counts refreshed after layout refactor):
 
 | Check | Result |
@@ -220,7 +234,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | **Latest commit (verified)** | Run `git log -1 --oneline` on `main`. **Recent docs:** Phase 3 status sync + code-review skill (`frontend.mdc` checks). **Recent app:** `5019243` (Vitest RTL), `174595e` (`frontend.mdc`), `1385693` (briefing), `113aab9` (leave modal). |
 | **Prior web milestones** | `f2b0f8e` — round/match results; `df8e5fc` — standings UI |
 | **Prior engine milestone** | `a7be102` — game session layer and duplicate-round guards |
-| **Working tree (at inspection)** | Clean. |
+| **Working tree (at inspection)** | Uncommitted: Playwright E2E, `src/test/` layout, `context/` + `hooks/` moves, related docs/rules. Re-check after commit. |
 
 No sensitive credentials observed in tracked files during this inspection.
 
@@ -229,7 +243,7 @@ No sensitive credentials observed in tracked files during this inspection.
 ## J. Recommended Next Steps
 
 1. Tighten Home against `home-light-dark.webp` in both themes.
-2. Optionally extend **engine session tests** (sudden-death win via moves; full two-round match with winners by moves) or add **Playwright** for a full local match.
+2. Optionally extend **engine session tests** (sudden-death win via moves; full two-round match with winners by moves) and add Playwright coverage for sudden death when prioritised.
 3. Defer **Phase 1.6** until pass-and-play needs a larger dictionary; the sample `words.txt` is enough for local playtests, with short word chains.
 
 After substantial changes, re-run game-engine and web verification commands above and update this file’s date and section H.

@@ -228,9 +228,33 @@ Important implementation details:
 -   Confirm destructive actions such as abandoning a match.
 -   Provide clear empty, invalid-input, and completed states.
 
-**Exit criteria:** - A full match can be played from start to finish on
-one device. - No rule logic is duplicated in components. - Main flows
-work on narrow mobile screens. - Critical UI flows have automated tests.
+## 3.7 Pass-and-play E2E (Playwright)
+
+Add browser-level regression tests for journeys that cross routes and
+real UI timing:
+
+1.  Install Playwright under `apps/web` with TypeScript specs in
+    `apps/web/src/test/e2e/`.
+2.  Cover game setup, player validation, starting-word and move
+    validation, turn switching, timeout elimination, round and match
+    scoring, a multi-round match to a declared winner, and leave-match
+    confirm/cancel flows.
+3.  Keep tests isolated (fresh storage per test) and deterministic
+    where possible (for example, Playwright clock for turn timeouts).
+4.  Configure traces, screenshots, and video on failure for debugging.
+
+Extend E2E when new pass-and-play screens or critical user journeys are
+added. Do not duplicate game-rule assertions that already belong in the
+shared engine; E2E should prove the UI wires engine outcomes correctly.
+
+**Exit criteria for 3.7:** - `pnpm --filter web test:e2e` passes locally.
+- Critical pass-and-play journeys listed above have automated coverage.
+
+**Exit criteria for Phase 3:** - A full match can be played from start
+to finish on one device. - No rule logic is duplicated in components. -
+Main flows work on narrow mobile screens. - Critical UI flows have
+automated tests (Vitest for focused units/components; Playwright for
+cross-route journeys).
 
 # Phase 4 --- Backend API foundation
 
@@ -402,14 +426,19 @@ core turn-taking experience.
 
 # Phase 10 --- Quality, security, and observability
 
-**Goal:** Make the product reliable before public release.
+**Goal:** Broaden automated quality assurance, security review, and
+observability before public release. Pass-and-play Playwright E2E should
+already exist from Phase 3.7; this phase expands coverage and
+operational readiness rather than introducing local E2E for the first
+time.
 
 Implement:
 
--   Unit tests for engine rules.
+-   Deeper and broader engine unit tests where gaps remain.
 -   API integration tests.
--   Frontend component and interaction tests.
--   End-to-end tests for complete local and online matches.
+-   Additional frontend component and interaction tests.
+-   End-to-end tests for **online** matches, reconnect flows, and room
+    lifecycle (building on the Playwright foundation from Phase 3.7).
 -   Concurrency tests for simultaneous or duplicate move submissions.
 -   Security review of authentication, room access, input validation,
     and rate limiting.
@@ -436,8 +465,8 @@ Implement:
 2.  Local Docker Compose for the API, database, and supporting services.
 3.  Health checks and dependency readiness.
 4.  Environment-specific configuration.
-5.  CI workflow to install with the lockfile, run tests, type checks,
-    and builds.
+5.  CI workflow to install with the lockfile, run engine and web unit
+    tests, `pnpm --filter web test:e2e`, type checks, and builds.
 6.  Deployment pipeline with secrets managed by the hosting platform.
 7.  Database migration process.
 8.  Production logging and health monitoring.

@@ -60,7 +60,7 @@ Treat the repository's actual implementation as the source of truth. Documentati
 7. **Game rules** — For engine, session, match or round changes, verify behavior against product rules in `AGENTS.md`, including scoring, stalemate, sudden death, player counts and dictionary usage.
 8. **Frontend structure compliance** — For changes under `apps/web`, compare every added, moved or materially reorganized file against the folder responsibilities and placement guidance in `.cursor/rules/frontend.mdc`. Inspect surrounding files to understand existing conventions. Check the actual file tree as well as the diff; a diff alone may not reveal misplaced or newly added files.
 9. **Frontend design compliance** — For frontend UI changes, consult `docs/design/WORD-CLASH-DESIGN-SYSTEM.md` and inspect the relevant visual references. Evaluate theme consistency, responsive behavior, component consistency, accessibility and adherence to the established design direction. Do not apply frontend design requirements to unrelated backend or engine changes.
-10. **Verification** — Run relevant tests, typechecks and builds where practical. Inspect the results rather than assuming that successful command execution proves correctness.
+10. **Verification** — Run relevant tests, typechecks and builds where practical. For pass-and-play UI changes, include `pnpm --filter web test:e2e` when critical journeys may be affected. Inspect the results rather than assuming that successful command execution proves correctness.
 
 Record what was inspected so the report's scope section is accurate.
 
@@ -71,11 +71,11 @@ Record what was inspected so the report's scope section is accurate.
 Apply this checklist whenever the review includes files under `apps/web`. The current `.cursor/rules/frontend.mdc` is the authoritative source for the expected structure and placement rules. Use its actual wording and decision process; this checklist highlights what to verify and does not replace that rule.
 
 - **Correct placement:** Are new files located in the directory whose documented responsibility matches the file's purpose?
-- **Feature boundaries:** Are feature-specific components, hooks, services, types, tests and state kept within the relevant `features/<feature>/` area when they are only used by that feature?
+- **Feature boundaries:** Are feature-specific components, services, types, and state kept within the relevant `features/<feature>/` when only that feature uses them? (Custom hooks belong in `hooks/`; Vitest and Playwright specs belong under `src/test/` per `frontend.mdc`.)
 - **Shared components:** Are genuinely reusable UI components placed in `components/common/`, and shared layout components in `components/layout/`? Are feature-specific components kept out of shared directories?
 - **Pages and routes:** Are route-level page components placed in `pages/`, with route configuration, guards and route-related definitions placed in `routes/` as specified by the rule?
 - **Shared versus feature-scoped code:** Are global hooks, context, store, services, utilities, types, styles, configuration and test infrastructure placed in their designated locations? Is feature-scoped code kept with its feature where appropriate?
-- **Tests:** Are tests colocated with the source they test, unless the repository already has a documented and consistently applied alternative? Is shared test setup kept in the designated test infrastructure area?
+- **Tests:** For `apps/web`, are Vitest specs under `src/test/unit/` or `src/test/components/` and Playwright specs under `src/test/e2e/` per `frontend.mdc`? Is shared setup/fixtures kept under `src/test/`?
 - **Unjustified directories:** Has the implementation introduced a new top-level directory, another organizational pattern, or arbitrary nesting without a clear need and justification?
 - **Unnecessary movement:** Has the agent moved or reorganized existing files merely to make the tree look like the canonical example, rather than because the change requires it?
 - **Consistency:** Does the change follow established naming, casing, file-extension and import conventions in the frontend rule and nearby code?

@@ -73,15 +73,14 @@ A feature may contain only the subfolders it actually needs, for example:
 ```text
 features/gameplay/
 ├── components/
-├── hooks/
 ├── services/
 ├── types/
 └── index.ts
 ```
 
-- Feature-only components, hooks, services, types, and state logic stay inside that feature.
+- Feature-only components, services, types, and state logic stay inside that feature. Custom hooks live in top-level `hooks/`, not under features.
 - Do not create empty subfolders.
-- Do not duplicate a feature's implementation in global `components/`, `hooks/`, or `services/`.
+- Do not duplicate a feature's implementation in global `components/` or `services/`. Custom hooks always live in `hooks/` even when only one feature uses them.
 - Extract code to a shared location only when it is genuinely used by multiple features.
 
 ### `pages/`
@@ -96,15 +95,15 @@ Route-level page components that compose feature modules and shared components.
 Routing configuration, route definitions, and route guards. Do not place page UI or general application state here.
 
 ### `hooks/`
-Custom hooks genuinely shared across multiple features. Feature-specific hooks belong in the relevant feature's `hooks/` directory. Do not put ordinary utility functions here.
+All custom React hooks live here (`use` prefix). Includes context consumers (`useTheme`, `usePassAndPlay`, `usePassAndPlaySetup`) and UI hooks such as `useTurnTimer`. Do not place hooks under `features/` or `context/`. Do not put non-hook utilities here.
 
 ### `context/`
-React Context definitions and providers shared at the application level. Use this exact directory name: `context/` (singular).
+React Context definitions and providers for application-level state. Use this exact directory name: `context/` (singular).
 
-- Context modules belong here; do not place them directly in `src/`, `components/`, `features/`, or `providers/`.
-- Feature-scoped context, if genuinely required, belongs inside that feature.
+- Context modules belong here; do not place them under `features/`, `components/`, or `providers/`.
+- Includes theme and pass-and-play context plus providers (`Theme*`, `PassAndPlaySetup*`, `PassAndPlay*`). Read them via hooks in `hooks/`, not from `context/` directly in UI code.
 - Do not use Context as a default replacement for local state or a dedicated state store.
-- Compose application-wide providers in the existing app entry/provider composition point; do not create competing provider registries.
+- Compose application-wide providers in `routes/RootProviders.tsx` and `main.tsx`; do not create competing provider registries.
 
 ### `store/`
 Configuration and modules for a global state-management solution, if one is actually adopted and needed.
@@ -129,7 +128,15 @@ Global styles, Tailwind entry styles, and global theme/style definitions. Compon
 Frontend application configuration that is safe to expose to the browser. Never put secrets or server-only configuration here.
 
 ### `test/`
-Shared test setup, test utilities, and reusable mocks. Keep individual test files colocated with the implementation they test unless an existing, deliberate project convention says otherwise.
+Frontend automated tests and shared test infrastructure. Organize specs by kind:
+
+- `test/setup.ts` — Vitest global setup.
+- `test/fixtures/` — reusable mocks and test data (for example dictionary fixtures).
+- `test/unit/` — Vitest unit tests for pure helpers, copy mappers, and standings logic.
+- `test/components/` — Vitest + Testing Library tests for providers and pages.
+- `test/e2e/` — Playwright end-to-end specs, helpers, and E2E-only fixtures.
+
+Do not colocate `*.test.*` under `features/` or `pages/`; add new frontend tests under the appropriate `test/` subdirectory.
 
 ## 3. File organisation and naming
 
@@ -153,9 +160,9 @@ Before creating a file or directory:
 
 Use this decision order:
 
-- Used by one feature only → that feature's directory.
+- Used by one feature only → that feature's directory (except hooks; see below).
+- Custom React hook → `hooks/`.
 - Shared presentation component → `components/common/` or `components/layout/`.
-- Shared React hook → `hooks/`.
 - Application-wide React Context → `context/`.
 - Truly global state configuration → `store/`.
 - Shared API integration → `services/`.
@@ -264,9 +271,12 @@ If a screen has no direct reference, use the closest established screen and shar
 ## 14. Tests and performance
 
 - Test meaningful user-visible behavior, forms, game interactions, theme switching, persistence, and error states.
+- Vitest specs live under `src/test/unit/` or `src/test/components/`; Playwright specs live under `src/test/e2e/`.
+- When adding or changing critical user journeys (setup through match completion, leave-match, validation feedback), extend `src/test/e2e/` in the same change when practical.
+- Prefer Playwright locators by role, label, and accessible name over test-only IDs unless there is no stable alternative.
 - Avoid unnecessary renders, repeated requests, and expensive render-time work.
 - Do not add caching, memoization, virtualization, or complex state libraries without a concrete need.
-- Run relevant tests, type checks, and builds. Report only checks actually run.
+- Run `pnpm test` and `pnpm test:e2e` from `apps/web` when UI behaviour or journeys change; report only checks actually run.
 - Before declaring a UI task complete, inspect the rendered result against the relevant reference in both themes and at relevant viewport sizes where possible. Report any visual deviations and checks that could not be performed.
 
 ## 15. Change discipline

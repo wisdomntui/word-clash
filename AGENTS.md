@@ -188,6 +188,24 @@ pnpm --filter @word-clash/game-engine typecheck
 pnpm --filter @word-clash/game-engine build
 ```
 
+For pass-and-play UI work in `apps/web`, also run Vitest and Playwright
+when flows under test may cross routes or depend on real browser timing:
+
+``` bash
+pnpm --filter web test
+pnpm --filter web test:e2e
+```
+
+Add or update Playwright specs in `apps/web/src/test/e2e/` when implementing or
+materially changing critical user journeys (setup, gameplay, results,
+leave-match, rematch). Prefer accessible locators (roles, labels, visible
+text). Keep E2E isolated and deterministic; do not weaken unit tests to
+make E2E pass.
+
+First-time E2E setup requires a Chromium install:
+`pnpm exec playwright install chromium` from `apps/web` (see
+`apps/web/README.md`).
+
 Do not claim a check passed unless it was actually run and passed. If a
 check cannot be run, state why.
 

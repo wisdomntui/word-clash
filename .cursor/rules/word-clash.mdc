@@ -48,6 +48,8 @@ pnpm --filter @word-clash/game-engine build
 
 For frontend and API changes, run their relevant tests, typechecks, and builds where available.
 
+For `apps/web` pass-and-play or cross-route UI changes, also run `pnpm --filter web test:e2e` when critical journeys are affected.
+
 For cross-package changes, verify every affected package.
 
 Game-engine tests run from `src/**/*.test.ts` only (`vitest.config.ts`). Local `dist/` must not be treated as a test source.
