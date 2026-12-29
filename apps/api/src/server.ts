@@ -1,30 +1,14 @@
-import express from 'express';
-import {getProductionDictionary} from './dictionary.js';
+import {createApp} from './app.ts';
+import {loadEnv} from './config/env.ts';
+import {createLogger} from './logging/logger.ts';
 
-const app = express();
-const port = Number(process.env.PORT) || 3000;
+const env = loadEnv();
+const logger = createLogger(env);
+const app = createApp({env, logger});
 
-app.use(express.json());
-
-const {manifest: dictionaryManifest} = getProductionDictionary();
-
-app.get('/health', (_req: express.Request, res: express.Response) => {
-  res.json({
-    status: 'ok',
-    service: 'word-clash-api',
-  });
-});
-
-app.get('/dictionary', (_req: express.Request, res: express.Response) => {
-  res.json({
-    id: dictionaryManifest.id,
-    version: dictionaryManifest.version,
-    locale: dictionaryManifest.locale,
-    scowlSize: dictionaryManifest.scowlSize,
-    wordCount: dictionaryManifest.wordCount,
-  });
-});
-
-app.listen(port, () => {
-  console.log(`Word Clash API running at http://localhost:${port}`);
+app.listen(env.PORT, () => {
+  logger.info(
+    {port: env.PORT},
+    `Word Clash API running at http://localhost:${env.PORT}`,
+  );
 });

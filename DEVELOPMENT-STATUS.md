@@ -1,6 +1,6 @@
 # Word Clash — Development Status
 
-**Last updated:** 2026-12-29 (Phase 1.6 SCOWL production dictionary)
+**Last updated:** 2026-12-29 (Phase 4 Backend API foundation)
 
 This file records **implemented** progress so a new agent can continue without prior chat context. For rules, workflow, and product intent, see `AGENTS.md`. For the phased plan, see `WORD-CLASH-ROADMAP.md`. For Cursor behaviour, see `.cursor/rules/`. For UI visuals, see `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`.
 
@@ -17,20 +17,21 @@ This file records **implemented** progress so a new agent can continue without p
 | `packages/game-engine` | Pure TypeScript rules, round/match/session state (`@word-clash/game-engine`) |
 | `packages/dictionary` | SCOWL en_GB-ise size-60 word list, manifest, loaders (`@word-clash/dictionary`) |
 | `apps/web` | React + Vite + Tailwind CSS v4 UI |
-| `apps/api` | Express + TypeScript API (scaffold) |
+| `apps/api` | Express + TypeScript API (Phase 4 foundation; in-memory sessions) |
 
-Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web` adds `pnpm test` (Vitest) and `pnpm test:e2e` (Playwright) via its own `package.json`.
+Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web` adds `pnpm test` (Vitest) and `pnpm test:e2e` (Playwright). `apps/api` adds `pnpm test` (Vitest + Supertest).
 
 ---
 
 ## B. Current Development Phase
 
-**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1** through **3.7** committed on `main` (Vitest + Playwright; `src/test/` layout; `context/` and `hooks/`). Roadmap exit criteria for local pass-and-play and critical-flow automated tests are met for the current unit/component and E2E slice. **Home visual polish** remains a follow-up. **Phase 4+** (API) is the next major product slice when pass-and-play is signed off.
+**Roadmap position:** **Phase 4 (Backend API foundation)** — complete for roadmap exit criteria (structured Express app, validation, consistent errors, health/ready, `/v1` sessions backed by the engine, API tests). **Phase 3** pass-and-play remains playable; **Home visual polish** is still an open follow-up. **Phase 5+** (persistence, auth/rooms, realtime) is next for online play.
 
 **Why:**
 
 - Phase 1 core engine behaviour (words, rounds, scoring, match, session orchestration) is **implemented and tested** in `packages/game-engine`.
-- Phase **1.6** (production dictionary) is **done:** `@word-clash/dictionary` ships ESDB `word-list 60 B 1` **en_GB-ise** (~88k alphabetic words after post-process); manifest hash verified at load. Web pass-and-play and API `GET /dictionary` use it. `words.sample.txt` is dev-only.
+- Phase **1.6** (production dictionary) is **done:** `@word-clash/dictionary` ships ESDB `word-list 60 B 1` **en_GB-ise** (~88k alphabetic words after post-process); manifest hash verified at load. Web pass-and-play and API `GET /v1/dictionary` use it. `words.sample.txt` is dev-only.
+- Phase **4** is **done:** `createApp()`, Zod env + request validation, pino logging, helmet/cors, centralized errors, `/health` + `/ready`, versioned `GET /v1/dictionary`, authoritative in-memory session routes under `/v1/sessions`, and Vitest + Supertest coverage (`pnpm --filter api test` — 10 tests).
 - Phase **2.1** is **done:** semantic theme tokens, persisted light/dark (on user toggle), app shell, `@word-clash/game-engine` wired.
 - Phase **2.2** is **done:** shared components under `apps/web/src/components/common/` and layout under `components/layout/`.
 - Phase **3.1** is **committed** at `c775337`: `react-router-dom`, `AppLayout`, Home, Settings. Appearance is changed only on Settings. Home follows `docs/design/references/home-light-dark.webp` in structure and copy, but browser inspection still found visual gaps (logo stacking, blob placement, button radius).
@@ -43,7 +44,7 @@ Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web`
 - Phase **3.7** — Playwright under `apps/web/src/test/e2e/` with `playwright.config.ts` (Vite `webServer`, mobile viewport, failure traces). **`pnpm --filter web test:e2e`** — **12 tests in 4 files** covering setup/validation, turns/timeout elimination, a three-round match to winner, and leave-match confirm/cancel. Shared helpers in `src/test/e2e/helpers/pass-and-play.ts`; storage cleared per test.
 - **Frontend layout** follows **`frontend.mdc`:** `features/` (`game-setup`, `player-setup`, `gameplay`, `home`, `round-result`, `match-result`), `pages/`, `routes/`, `hooks/` (all custom hooks, including `useTurnTimer`), `context/` (theme and pass-and-play providers), `components/common/` + `components/layout/`, `services/`, `utils/`, `config/`, and `styles/`. Game-session and setup *logic* stays in `features/gameplay/` and `features/game-setup/`; providers and context objects live in `context/`.
 
-**Next logical milestone:** Tighten **Home** against `home-light-dark.webp`, or begin **Phase 4+** (API) when pass-and-play is signed off. Extend Playwright when new critical journeys ship (sudden death via moves, online play in later phases).
+**Next logical milestone:** **Phase 5** (PostgreSQL/Prisma persistence) to replace the in-memory session store; or tighten **Home** against `home-light-dark.webp`. Wire `apps/web` “Play Online” only after rooms/auth (Phase 6) exist.
 
 ---
 
@@ -65,7 +66,8 @@ Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web`
 | Engine public API | **Completed** | Exports in `packages/game-engine/src/index.ts` |
 | Engine tests | **Completed** | 12 files, 69 tests; `vitest.config.ts` scopes `src/**/*.test.ts` |
 | Engine integration example script | **Not Started** | Optional roadmap exit; tests substitute today |
-| `apps/api` | **In Progress** (scaffold + dictionary) | `GET /health`, `GET /dictionary`; loads `@word-clash/dictionary` at startup; no game routes, DB, auth |
+| `apps/api` | **Completed** (Phase 4 foundation) | Structured Express app; `/health`, `/ready`, `/v1/dictionary`, `/v1/sessions/*`; in-memory store; Zod/pino/helmet/cors; Vitest + Supertest; no DB/auth yet |
+| Phase 4 API foundation | **Completed** | See `apps/api/src/`; `.env.example`; tests in `apps/api/src/tests/` |
 | `apps/web` UI / pass-and-play screens | **Completed** | 3.1–3.5 screens + briefing + leave modal; Home visual polish still open |
 | Phase 3.1 navigation + Home/Settings | **Completed** | `/`, `/settings`; committed in `c775337` |
 | Phase 3.2 game + player setup | **Completed** | `/setup`, `/players`; setup draft in React context |
@@ -83,7 +85,7 @@ Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web`
 | Phase 2.2 UI primitives | **Completed** | `components/common/`; `utils/classNames.ts`; `buttonStyles.ts` shared by Button and links |
 | Pass-and-play (Phase 3) | **Completed** | 3.1–3.7 on `main`; see `5019243`, `174595e`, `1385693`, `113aab9`, Playwright E2E commits |
 | CI / Docker (Phase 11) | **Not Started** | No `.github/` directory found at this inspection |
-| Persistence / online (Phases 5–7) | **Not Started** | |
+| Persistence / online (Phases 5–7) | **Not Started** | Phase 4 sessions are process-local only |
 
 ---
 
@@ -105,7 +107,8 @@ Verified in source and/or tests (see section H):
 - **Web (Phase 3.7):** Playwright in `apps/web/src/test/e2e/` — setup through match completion, validation, timeout elimination (clock-controlled), leave-match flows. First-time: `pnpm exec playwright install chromium` from `apps/web`.
 - **Frontend rules (`174595e`):** Expanded `frontend.mdc` (folder responsibilities, placement process) and `AGENTS.md` cross-link for `apps/web`.
 - **Design (committed):** per-screen authority in `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`; `home-light-dark.webp`, `game-setup-light-dark.webp`, `player-setup-light-dark.webp`, `gameplay-light-dark.webp`, `gameplay-leave-match-light-dark.webp`, `round-result-light-dark.webp`, `match-result-light-dark.webp`, `settings-light-dark.webp`, and `product-overview.webp`.
-- **Tooling:** Game-engine Vitest; web Vitest + Testing Library + Playwright (`pnpm test`, `pnpm test:e2e`); TypeScript builds with `rewriteRelativeImportExtensions` on the engine; API/web TypeScript builds.
+- **Tooling:** Game-engine Vitest; web Vitest + Testing Library + Playwright (`pnpm test`, `pnpm test:e2e`); API Vitest + Supertest (`pnpm --filter api test`); TypeScript builds with `rewriteRelativeImportExtensions` on the engine and API; API/web TypeScript builds.
+- **API (Phase 4):** `createApp()` with helmet, CORS (env origins), JSON size limit, Zod env (`config/env.ts`), pino logger, centralized `HttpError` responses, `/health` + `/ready`, `GET /v1/dictionary` (manifest metadata), authoritative `/v1/sessions` CRUD-style actions via `GameSessionService` + `InMemorySessionStore` (non-durable). Unversioned `/dictionary` removed. `.env.example` documents `PORT`, `NODE_ENV`, `LOG_LEVEL`, `CORS_ORIGINS`.
 - **Documentation (committed):** `AGENTS.md`, `WORD-CLASH-ROADMAP.md`, `DEVELOPMENT-STATUS.md`, design system, expanded `frontend.mdc`.
 - **Cursor:** `.cursor/rules/*` (including per-screen reference guidance and `frontend.mdc`); `.cursor/skills/word-clash-code-review/` (invoke `/word-clash-code-review`; includes **frontend structure compliance** vs `frontend.mdc`).
 
@@ -122,11 +125,12 @@ Verified in source and/or tests (see section H):
 
 Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 
-1. **Visual QA:** tighten Home light/dark against `docs/design/references/home-light-dark.webp`.
-2. **Testing follow-ups:** Sudden-death via moves in Playwright or engine session tests; optional Vitest coverage for `useTurnTimer` presentation edges.
-3. ~~**Phase 1.6:** production dictionary~~ — **done** (`@word-clash/dictionary`, SCOWL en_GB-ise 60).
-4. **Phase 4+:** API structure beyond health, game routes, persistence — not started.
-5. **Optional polish:** `assets/images/` subfolder and thin `features/settings/` only if settings-only modules appear — not required for Phase 3 sign-off.
+1. **Phase 5:** PostgreSQL/Prisma persistence — replace in-memory session store; pin `dictionaryId` / `dictionaryVersion` on matches.
+2. **Visual QA:** tighten Home light/dark against `docs/design/references/home-light-dark.webp`.
+3. **Testing follow-ups:** Sudden-death via moves in Playwright or engine session tests; optional Vitest coverage for `useTurnTimer` presentation edges.
+4. ~~**Phase 1.6:** production dictionary~~ — **done** (`@word-clash/dictionary`, SCOWL en_GB-ise 60).
+5. ~~**Phase 4:** Backend API foundation~~ — **done** (structured API + in-memory authoritative sessions + tests).
+6. **Optional polish:** `assets/images/` subfolder and thin `features/settings/` only if settings-only modules appear — not required for Phase 3 sign-off.
 
 ---
 
@@ -144,7 +148,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 - **Stale `GameSession` references:** `completeRound` uses a `WeakMap` on object identity to block double-complete on the **same** session object; shallow clones or discarded return values can still be misused — callers must chain `session = result.session`.
 - **TypeScript versions:** `game-engine` uses TS ^7; `apps/web` and `apps/api` use ~6.0.x — intentional split unless unified later.
 - **Root scripts:** No single `pnpm test` / `pnpm typecheck` for whole monorepo.
-- **API:** No `.env.example` or tests; depends on `@word-clash/dictionary` + `@word-clash/game-engine` for `GET /dictionary` only.
+- **API:** Phase 4 sessions live in an in-memory `Map` and are lost on process restart (intentional until Phase 5). No auth, rooms, or rate limits yet. `GET /v1/dictionary` returns manifest metadata only (not the word list). `.env.example` is present; copy to `.env` for local overrides.
 - **Web tests:** Vitest specs under `src/test/unit/` and `src/test/components/`; Playwright under `src/test/e2e/`. Component tests use `happy-dom` (not `jsdom`). Mocks `load-dictionary` in provider/page tests with `src/test/fixtures/dictionary-fixture.ts`.
 - **Web frontend layout:** Matches `frontend.mdc` — see bullet under section B (**Frontend layout**). Settings remains a thin `pages/SettingsPage.tsx` using shared components (no `features/settings/` yet).
 - **Web:** `apps/web/README.md` documents engine wiring, theme behaviour, `pnpm test`, and Rolldown optional-binding recovery.
@@ -231,10 +235,17 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | `pnpm --filter web exec tsc -b` | **Pass** |
 | `pnpm --filter web build` | **Pass** (Node 22.0.0 warns; Vite wants 20.19+ or 22.12+) |
 
+**Run on 2026-12-29** (Phase 4 Backend API foundation):
+
+| Check | Result |
+|-------|--------|
+| `pnpm --filter api test` | **Pass** — 10 tests in 2 files (health/ready/dictionary; session create/start/move/expire/complete; validation 400 including malformed JSON; 404) |
+| `pnpm --filter api typecheck` | **Pass** |
+| `pnpm --filter api build` | **Pass** |
+
 **Not run / unknown:**
 
-- Game-engine test/typecheck/build as a separate 3.6 command (engine unchanged in this step).
-- `apps/api` unit or integration tests (still none).
+- Game-engine test/typecheck/build as a separate Phase 4 command (engine unchanged in this step).
 - Side-by-side pixel compare of Home or setup screens against the reference images.
 - Side-by-side pixel compare of round/match results against the reference images.
 - Sudden-death stalemate continuation (copy exists; not replayed after a sudden-death stalemate).
@@ -261,8 +272,9 @@ No sensitive credentials observed in tracked files during this inspection.
 
 ## J. Recommended Next Steps
 
-1. Tighten Home against `home-light-dark.webp` in both themes.
-2. Optionally extend **engine session tests** (sudden-death win via moves; full two-round match with winners by moves) and add Playwright coverage for sudden death when prioritised.
-3. When **online play** ships, persist `dictionaryId` / `dictionaryVersion` on each match (manifest from `@word-clash/dictionary`).
+1. **Phase 5:** introduce PostgreSQL + Prisma; persist matches/rounds/moves; recover sessions after restart; pin dictionary manifest on matches.
+2. Tighten Home against `home-light-dark.webp` in both themes.
+3. Optionally extend **engine session tests** (sudden-death win via moves; full two-round match with winners by moves) and add Playwright coverage for sudden death when prioritised.
+4. Do not wire `apps/web` Play Online until Phase 6 rooms/auth exist.
 
-After substantial changes, re-run game-engine and web verification commands above and update this file’s date and section H.
+After substantial changes, re-run game-engine, web, and API verification commands above and update this file’s date and section H.
