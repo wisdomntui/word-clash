@@ -11,7 +11,11 @@
       "import": "./dist/index.js"
     },
     "./wordlist": "./data/en-gb-ise-scowl-60.txt",
-    "./manifest.json": "./manifest.json"
+    "./manifest.json": "./manifest.json",
+    "./load-from-text": {
+      "types": "./dist/load-from-text.d.ts",
+      "import": "./dist/load-from-text.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

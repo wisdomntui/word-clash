@@ -1,11 +1,10 @@
 import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import {isDictionaryWord} from '@word-clash/game-engine';
-import {
-  assertWordListMatchesManifest,
-  sha256Prefix,
-} from './content-version.ts';
+import {assertWordListMatchesManifest} from './content-version.ts';
+import {sha256Prefix} from './sha256.ts';
 import {getDictionaryManifest} from './manifest.ts';
+import {loadDictionaryFromText} from './load-from-text.ts';
 import {loadDictionarySync} from './load.ts';
 import {getWordListPath} from './paths.ts';
 
@@ -34,6 +33,15 @@ describe('production dictionary', () => {
       fileContents.trimEnd().split('\n').filter(Boolean).length,
     );
     expect(manifest.generationMethod).toBe('esdb-word-list-60-B-1');
+  });
+
+  it('loadDictionaryFromText matches loadDictionarySync for the committed list', () => {
+    const manifest = getDictionaryManifest();
+    const fileContents = readFileSync(getWordListPath(), 'utf8');
+    const fromText = loadDictionaryFromText(fileContents, manifest);
+    const fromDisk = loadDictionarySync();
+    expect(fromText.manifest).toEqual(fromDisk.manifest);
+    expect(fromText.dictionary.size).toBe(fromDisk.dictionary.size);
   });
 
   it('loads an expanded ESDB word list', () => {

@@ -1,8 +1,6 @@
-import {createHash} from 'node:crypto';
+import {sha256Prefix} from './sha256.ts';
 
-export function sha256Prefix(contents: string): string {
-  return createHash('sha256').update(contents).digest('hex').slice(0, 16);
-}
+export {sha256Prefix} from './sha256.ts';
 
 export function assertWordListMatchesManifest(
   fileContents: string,

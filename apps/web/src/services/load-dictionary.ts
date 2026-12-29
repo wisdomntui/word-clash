@@ -1,12 +1,27 @@
+import manifest from '@word-clash/dictionary/manifest.json';
 import dictionaryText from '@word-clash/dictionary/wordlist?raw';
-import {parseDictionary, type WordDictionary} from './game-engine.ts';
+import type {DictionaryManifest} from '@word-clash/dictionary';
+import {
+  loadDictionaryFromText,
+  type LoadedDictionary,
+} from '@word-clash/dictionary/load-from-text';
 
-export function loadDictionary(): WordDictionary {
-  const dictionary = parseDictionary(dictionaryText);
+let cached: LoadedDictionary | null = null;
 
-  if (dictionary.size === 0) {
-    throw new Error('The word list is empty.');
+function loadProductionDictionary(): LoadedDictionary {
+  if (!cached) {
+    cached = loadDictionaryFromText(
+      dictionaryText,
+      manifest as DictionaryManifest,
+    );
   }
+  return cached;
+}
 
-  return dictionary;
+export function loadDictionary(): LoadedDictionary['dictionary'] {
+  return loadProductionDictionary().dictionary;
+}
+
+export function getLocalDictionaryManifest(): DictionaryManifest {
+  return loadProductionDictionary().manifest;
 }
