@@ -5,12 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "pnpm --filter @word-clash/dictionary build && tsc -p tsconfig.json",
+    "build": "pnpm --filter @word-clash/dictionary build && prisma generate && tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "typecheck": "prisma generate && tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:unit": "VITEST_SKIP_DB_SETUP=1 vitest run src/tests/session-serialization.test.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.1",
     "@word-clash/dictionary": "workspace:*",
     "@word-clash/game-engine": "workspace:*",
     "cors": "^2.8.6",
@@ -20,6 +25,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@testcontainers/postgresql": "^11.11.0",
+    "prisma": "^6.19.1",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.2",

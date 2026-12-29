@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model MatchSession {
+  id                String       @id @db.Uuid
+  dictionaryId      String
+  dictionaryVersion String
+  sessionState      Json
+  createdAt         DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime     @updatedAt @db.Timestamptz(6)
+  events            MatchEvent[]
+}
+
+model MatchEvent {
+  id              String       @id @default(uuid()) @db.Uuid
+  sessionId       String       @db.Uuid
+  session         MatchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  type            String
+  roundInstanceId String?
+  payload         Json
+  createdAt       DateTime     @default(now()) @db.Timestamptz(6)
+
+  @@index([sessionId, createdAt])
+}
