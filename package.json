@@ -2,6 +2,7 @@
     "private": true,
     "scripts": {
         "dev:web": "pnpm --filter web dev",
-        "dev:api": "pnpm --filter api dev"
+        "dev:api": "pnpm --filter api dev",
+        "test:e2e:web": "pnpm --filter web test:e2e"
     }
 }
