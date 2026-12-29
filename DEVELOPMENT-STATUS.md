@@ -24,7 +24,7 @@ Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web`
 
 ## B. Current Development Phase
 
-**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1** through **3.6** committed on `main`. **3.7** (Playwright E2E) plus Vitest/test, `context/`, and `hooks/` layout changes are **implemented in the working tree** (pending commit). Once committed, roadmap exit criteria for local pass-and-play and critical-flow automated tests are met for the current unit/component and E2E slice. **Home visual polish** remains a follow-up. **Phase 4+** (API) is the next major product slice when pass-and-play is signed off.
+**Roadmap position:** **Phase 3 (pass-and-play)** — **3.1** through **3.7** committed on `main` (Vitest + Playwright; `src/test/` layout; `context/` and `hooks/`). Roadmap exit criteria for local pass-and-play and critical-flow automated tests are met for the current unit/component and E2E slice. **Home visual polish** remains a follow-up. **Phase 4+** (API) is the next major product slice when pass-and-play is signed off.
 
 **Why:**
 
@@ -39,7 +39,7 @@ Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web`
 - Phase **3.5** is **committed:** `/round-result` shows engine `scoreRound` points, ranks, and eliminations. After the last scheduled round the same screen offers **Final Scores**. Tied matches continue to sudden death, with copy on the result and starting-word screens. `/match-result` shows the engine winner and cumulative scores, **Play Again**, and **Back to Home**. Leaving a match from round results asks for confirmation. Review fixes list the sudden-death winner first even when another player has more points, and stalemate rows do not use the gold winner badge.
 - Post-3.5 UX (committed): **`113aab9`** — in-app **Leave this match?** modal on `/play`, `/instructions`, and `/round-result`; timer pauses while open. **`1385693`** — first-match **`/instructions`** briefing; `localStorage` key `word-clash-briefing-seen` set only when the user taps **Start playing** (once per browser).
 - Phase **3.6** is **committed** at **`5019243`:** Vitest + React Testing Library under `apps/web` (`vitest.config.ts`, `src/test/` setup + dictionary fixture). **Current** `pnpm --filter web test` — **23 tests in 7 files**, including round/match standings and shared rank helpers. Uses **happy-dom** (not `jsdom`; see section G).
-- Phase **3.7** (pending commit) — Playwright under `apps/web/src/test/e2e/` with `playwright.config.ts` (Vite `webServer`, mobile viewport, failure traces). **`pnpm --filter web test:e2e`** — **12 tests in 4 files** covering setup/validation, turns/timeout elimination, a three-round match to winner, and leave-match confirm/cancel. Shared helpers in `src/test/e2e/helpers/pass-and-play.ts`; storage cleared per test.
+- Phase **3.7** — Playwright under `apps/web/src/test/e2e/` with `playwright.config.ts` (Vite `webServer`, mobile viewport, failure traces). **`pnpm --filter web test:e2e`** — **12 tests in 4 files** covering setup/validation, turns/timeout elimination, a three-round match to winner, and leave-match confirm/cancel. Shared helpers in `src/test/e2e/helpers/pass-and-play.ts`; storage cleared per test.
 - **Frontend layout** follows **`frontend.mdc`:** `features/` (`game-setup`, `player-setup`, `gameplay`, `home`, `round-result`, `match-result`), `pages/`, `routes/`, `hooks/` (all custom hooks, including `useTurnTimer`), `context/` (theme and pass-and-play providers), `components/common/` + `components/layout/`, `services/`, `utils/`, `config/`, and `styles/`. Game-session and setup *logic* stays in `features/gameplay/` and `features/game-setup/`; providers and context objects live in `context/`.
 
 **Next logical milestone:** Tighten **Home** against `home-light-dark.webp`, or begin **Phase 4+** (API) when pass-and-play is signed off. Extend Playwright when new critical journeys ship (sudden death via moves, online play in later phases).
@@ -73,14 +73,14 @@ Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web`
 | Phase 3.5 results, sudden death, rematch | **Completed** | `/round-result`, `/match-result`; committed in `df8e5fc` and `f2b0f8e` |
 | Web ↔ game-engine dependency | **Completed** | UI imports session APIs through `src/services/game-engine.ts` |
 | Web automated tests (3.6) | **Completed** | `pnpm --filter web test` — 23 tests in 7 files; happy-dom |
-| Pass-and-play E2E (3.7) | **Completed (pending commit)** | `pnpm --filter web test:e2e` — 12 tests in 4 files under `apps/web/src/test/e2e/` |
+| Pass-and-play E2E (3.7) | **Completed** | `pnpm --filter web test:e2e` — 12 tests in 4 files under `apps/web/src/test/e2e/` |
 | Frontend structure rules | **Completed** | `frontend.mdc` + `AGENTS.md`; web tree aligned with feature-based layout (see section G) |
 | Cursor code review skill | **Completed** | `.cursor/skills/word-clash-code-review/` — frontend structure checklist aligned with `frontend.mdc` |
 | Design references | **Completed** | Home, Game Setup, Player Setup, Gameplay, Gameplay leave match, Round Result, Match Result, Settings, and product overview are committed and Available in the registry |
 | Design system implementation | **In Progress** | Tokens + cross-screen primitives; gameplay tiles, timer, history (3.4); leave-match confirmation modal follows individual reference |
 | Phase 2.1 shell + theme | **Completed** | `ThemeProvider`, `localStorage`, FOUC script, layout chrome |
 | Phase 2.2 UI primitives | **Completed** | `components/common/`; `utils/classNames.ts`; `buttonStyles.ts` shared by Button and links |
-| Pass-and-play (Phase 3) | **Completed (3.7 pending commit)** | 3.1–3.6 on `main`; 3.7 Playwright + test/context/hooks layout in working tree; see `5019243`, `174595e`, `1385693`, `113aab9` |
+| Pass-and-play (Phase 3) | **Completed** | 3.1–3.7 on `main`; see `5019243`, `174595e`, `1385693`, `113aab9`, Playwright E2E commits |
 | CI / Docker (Phase 11) | **Not Started** | No `.github/` directory found at this inspection |
 | Persistence / online (Phases 5–7) | **Not Started** | |
 
@@ -234,7 +234,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md`):
 | **Latest commit (verified)** | Run `git log -1 --oneline` on `main`. **Recent docs:** Phase 3 status sync + code-review skill (`frontend.mdc` checks). **Recent app:** `5019243` (Vitest RTL), `174595e` (`frontend.mdc`), `1385693` (briefing), `113aab9` (leave modal). |
 | **Prior web milestones** | `f2b0f8e` — round/match results; `df8e5fc` — standings UI |
 | **Prior engine milestone** | `a7be102` — game session layer and duplicate-round guards |
-| **Working tree (at inspection)** | Uncommitted: Playwright E2E, `src/test/` layout, `context/` + `hooks/` moves, related docs/rules. Re-check after commit. |
+| **Working tree (at inspection)** | Run `git status --short` on `main`. |
 
 No sensitive credentials observed in tracked files during this inspection.
 
