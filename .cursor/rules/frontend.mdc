@@ -30,6 +30,7 @@ apps/web/
 │   │   ├── gameplay/
 │   │   ├── round-result/
 │   │   ├── match-result/
+│   │   ├── online/
 │   │   └── settings/
 │   ├── pages/
 │   ├── routes/
@@ -66,7 +67,7 @@ Reusable presentation components used by multiple features.
 ### `features/`
 Feature/domain-oriented application modules. Keep feature-specific code together rather than scattering it across global folders.
 
-Use the existing Word Clash feature names where applicable: `home`, `game-setup`, `player-setup`, `gameplay`, `round-result`, `match-result`, and `settings`.
+Use the existing Word Clash feature names where applicable: `home`, `game-setup`, `player-setup`, `gameplay`, `round-result`, `match-result`, `online`, and `settings`.
 
 A feature may contain only the subfolders it actually needs, for example:
 

@@ -2,9 +2,11 @@
 
 React + TypeScript + Vite frontend. Game rules live in `@word-clash/game-engine`; import session APIs and types from `src/services/game-engine.ts` in UI code. Feature code lives under `src/features/`; shared UI under `src/components/common/` and `src/components/layout/` (see `.cursor/rules/frontend.mdc`).
 
-## Online API (Phase 6+)
+## Online play (Phase 6+)
 
-Guest identity and lobby calls use `VITE_API_BASE_URL` (default `http://localhost:3000`). Copy `.env.example` to `.env` when developing against a local API. `OnlinePlayerProvider` (in `RootProviders`) persists the guest token in `localStorage`; use `useOnlinePlayer()` and `services/online-api.ts` from upcoming online screens.
+Routes: `/online` (hub), `/online/create`, `/online/join`, `/online/lobby/:code`, `/online/starting` (placeholder until Phase 7 gameplay). Home **Play Online** uses the hub; pass-and-play still uses **Play with Friends**.
+
+Guest identity and lobby calls use `VITE_API_BASE_URL` (default `http://localhost:3000`). Copy `.env.example` to `.env` when developing against a local API. Run the API with Postgres and `AUTH_TOKEN_PEPPER` (see `apps/api/.env.example`). `OnlinePlayerProvider` (in `RootProviders`) persists the guest token in `localStorage`; use `useOnlinePlayer()`, `ensureGuest()` (returns a token-bound `api` for the same submit handler), `hooks/useRoomLobby.ts`, and `services/online-api.ts`.
 
 ## Scripts
 
@@ -25,8 +27,11 @@ From `apps/web`:
 
 ```bash
 pnpm exec playwright install chromium
+# or: pnpm exec playwright install chromium-headless-shell
 pnpm test:e2e
 ```
+
+E2E needs the Playwright browser binaries (headless shell). FFmpeg is optional for failure video; if `install` fails on FFmpeg, retry on a stable network or run tests once `chromium_headless_shell-*` exists under `~/Library/Caches/ms-playwright/`.
 
 Vitest specs live under `src/test/unit/` and `src/test/components/`; Playwright specs under `src/test/e2e/`. Shared fixtures: `src/test/fixtures/`. On E2E failure, open `playwright-report/` or run `pnpm exec playwright show-trace` on a trace under `test-results/`. Configuration: `playwright.config.ts` (mobile viewport, Vite `webServer`, trace/screenshot/video on failure).
 

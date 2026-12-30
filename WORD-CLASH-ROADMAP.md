@@ -353,6 +353,13 @@ room cleanup behavior is defined and tested.
 Socket.IO is a possible choice, but inspect current dependencies and
 requirements before committing to it.
 
+**First vertical slice (after Phase 6 lobby):** From `/online/starting`,
+transition the room-linked `MatchSession` into an online starting-word
+screen and authoritative play route (bearer + room membership on session
+APIs). Recover session context on reload via room code and server state.
+REST poll remains acceptable for lobby until realtime transport is
+chosen. See `docs/plans/phase-6-rooms-lobby-handoff.md`.
+
 Implement:
 
 -   Authenticated room connections.
