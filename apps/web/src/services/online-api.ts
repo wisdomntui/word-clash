@@ -1,4 +1,5 @@
-import type {ApiClient} from './api-client.ts';
+import {getApiBaseUrl} from '../config/api.ts';
+import {createApiClient, type ApiClient} from './api-client.ts';
 import type {
   CreateRoomBody,
   GuestAuthResponse,
@@ -34,6 +35,16 @@ export interface OnlineApi {
   ): Promise<SessionResponse>;
   expireTurn(sessionId: string): Promise<SessionResponse>;
   completeRound(sessionId: string): Promise<SessionResponse>;
+}
+
+/** API client bound to a token (for calls immediately after guest sign-in). */
+export function createOnlineApiForToken(token: string): OnlineApi {
+  return createOnlineApi(
+    createApiClient({
+      baseUrl: getApiBaseUrl(),
+      getToken: () => token,
+    }),
+  );
 }
 
 export function createOnlineApi(client: ApiClient): OnlineApi {

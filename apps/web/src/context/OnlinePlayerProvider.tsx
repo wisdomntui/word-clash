@@ -12,7 +12,11 @@ import {
   readStoredOnlinePlayer,
 } from '../config/online-player.ts';
 import {ApiError, createApiClient} from '../services/api-client.ts';
-import {createOnlineApi} from '../services/online-api.ts';
+import {
+  createOnlineApi,
+  createOnlineApiForToken,
+  type OnlineApi,
+} from '../services/online-api.ts';
 import type {OnlinePlayer} from '../types/online-api.ts';
 import {
   OnlinePlayerContext,
@@ -79,7 +83,9 @@ export function OnlinePlayerProvider({children}: {children: ReactNode}) {
   );
 
   const ensureGuest = useCallback(
-    async (displayName: string) => {
+    async (
+      displayName: string,
+    ): Promise<{player: OnlinePlayer; api: OnlineApi}> => {
       const trimmed = displayName.trim();
       if (token && player && player.displayName === trimmed) {
         try {
@@ -87,7 +93,10 @@ export function OnlinePlayerProvider({children}: {children: ReactNode}) {
           if (me.player.id === player.id) {
             setRestoreError(null);
             setStatus('authenticated');
-            return me.player;
+            return {
+              player: me.player,
+              api: createOnlineApiForToken(token),
+            };
           }
         } catch (error) {
           if (!(error instanceof ApiError) || error.status !== 401) {
@@ -96,9 +105,14 @@ export function OnlinePlayerProvider({children}: {children: ReactNode}) {
         }
       }
 
-      return signInAsGuest(trimmed);
+      const result = await publicApi.createGuest(trimmed);
+      applySession(result.token, result.player);
+      return {
+        player: result.player,
+        api: createOnlineApiForToken(result.token),
+      };
     },
-    [authedApi, player, signInAsGuest, token],
+    [applySession, authedApi, player, publicApi, token],
   );
 
   const retrySessionRestore = useCallback(async () => {

@@ -13,7 +13,10 @@ export interface OnlinePlayerContextValue {
   api: OnlineApi;
   signInAsGuest: (displayName: string) => Promise<OnlinePlayer>;
   signOut: () => void;
-  ensureGuest: (displayName: string) => Promise<OnlinePlayer>;
+  ensureGuest: (displayName: string) => Promise<{
+    player: OnlinePlayer;
+    api: OnlineApi;
+  }>;
   retrySessionRestore: () => Promise<void>;
 }
 
