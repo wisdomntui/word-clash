@@ -254,6 +254,141 @@ describe('room lobby endpoints', () => {
     expect(stillInB.status).toBe(200);
   });
 
+  it('starts a match when the host is ready and all members are ready', async () => {
+    const host = await createGuest(app(), 'Host');
+    const guest = await createGuest(app(), 'Guest');
+
+    const server = app();
+    const created = await authed(server, host.token)
+      .post('/v1/rooms')
+      .send({roundsToPlay: 3, turnSeconds: 10});
+    const code = created.body.room.code;
+
+    await authed(server, guest.token).post('/v1/rooms/join').send({code});
+    await authed(server, host.token)
+      .patch(`/v1/rooms/${code}/ready`)
+      .send({ready: true});
+    await authed(server, guest.token)
+      .patch(`/v1/rooms/${code}/ready`)
+      .send({ready: true});
+
+    const started = await authed(server, host.token).post(
+      `/v1/rooms/${code}/start`,
+    );
+
+    expect(started.status).toBe(201);
+    expect(started.body.sessionId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    );
+    expect(started.body.room.status).toBe('starting');
+    expect(started.body.room.matchSessionId).toBe(started.body.sessionId);
+    expect(started.body.room.settings.roundsToPlay).toBe(3);
+    expect(started.body.session.match.players).toEqual([
+      {id: host.playerId, name: 'Host'},
+      {id: guest.playerId, name: 'Guest'},
+    ]);
+    expect(started.body.session.match.roundsToPlay).toBe(3);
+
+    const persisted = await getTestPrisma().matchSession.findUnique({
+      where: {id: started.body.sessionId},
+    });
+    expect(persisted).not.toBeNull();
+  });
+
+  it('rejects start with fewer than two players', async () => {
+    const host = await createGuest(app(), 'Solo');
+    const server = app();
+    const created = await authed(server, host.token).post('/v1/rooms').send({});
+    const code = created.body.room.code;
+    await authed(server, host.token)
+      .patch(`/v1/rooms/${code}/ready`)
+      .send({ready: true});
+
+    const response = await authed(server, host.token).post(
+      `/v1/rooms/${code}/start`,
+    );
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('NOT_ENOUGH_PLAYERS');
+  });
+
+  it('rejects a second start after the match has begun', async () => {
+    const host = await createGuest(app(), 'Host');
+    const guest = await createGuest(app(), 'Guest');
+    const server = app();
+    const created = await authed(server, host.token).post('/v1/rooms').send({});
+    const code = created.body.room.code;
+    await authed(server, guest.token).post('/v1/rooms/join').send({code});
+    await authed(server, host.token)
+      .patch(`/v1/rooms/${code}/ready`)
+      .send({ready: true});
+    await authed(server, guest.token)
+      .patch(`/v1/rooms/${code}/ready`)
+      .send({ready: true});
+
+    await authed(server, host.token).post(`/v1/rooms/${code}/start`).expect(201);
+
+    const again = await authed(server, host.token).post(
+      `/v1/rooms/${code}/start`,
+    );
+    expect(again.status).toBe(409);
+    expect(again.body.error.code).toBe('ROOM_ALREADY_STARTED');
+
+    const orphanCount = await getTestPrisma().matchSession.count();
+    expect(orphanCount).toBe(1);
+  });
+
+  it('rejects leave after the match has started', async () => {
+    const host = await createGuest(app(), 'Host');
+    const guest = await createGuest(app(), 'Guest');
+    const server = app();
+    const created = await authed(server, host.token).post('/v1/rooms').send({});
+    const code = created.body.room.code;
+    await authed(server, guest.token).post('/v1/rooms/join').send({code});
+    await authed(server, host.token)
+      .patch(`/v1/rooms/${code}/ready`)
+      .send({ready: true});
+    await authed(server, guest.token)
+      .patch(`/v1/rooms/${code}/ready`)
+      .send({ready: true});
+    await authed(server, host.token).post(`/v1/rooms/${code}/start`).expect(201);
+
+    const left = await authed(server, guest.token).post(
+      `/v1/rooms/${code}/leave`,
+    );
+    expect(left.status).toBe(409);
+    expect(left.body.error.code).toBe('MATCH_STARTING');
+  });
+
+  it('forbids non-host start and start when not all ready', async () => {
+    const host = await createGuest(app(), 'Host');
+    const guest = await createGuest(app(), 'Guest');
+    const server = app();
+    const created = await authed(server, host.token).post('/v1/rooms').send({});
+    const code = created.body.room.code;
+    await authed(server, guest.token).post('/v1/rooms/join').send({code});
+    await authed(server, host.token)
+      .patch(`/v1/rooms/${code}/ready`)
+      .send({ready: true});
+    await authed(server, guest.token)
+      .patch(`/v1/rooms/${code}/ready`)
+      .send({ready: true});
+
+    const denied = await authed(server, guest.token).post(
+      `/v1/rooms/${code}/start`,
+    );
+    expect(denied.status).toBe(403);
+
+    await authed(server, host.token)
+      .patch(`/v1/rooms/${code}/ready`)
+      .send({ready: false});
+
+    const notReady = await authed(server, host.token).post(
+      `/v1/rooms/${code}/start`,
+    );
+    expect(notReady.status).toBe(409);
+    expect(notReady.body.error.code).toBe('NOT_ALL_READY');
+  });
+
   it('deletes the room when the last member leaves', async () => {
     const host = await createGuest(app(), 'Solo');
     const server = app();

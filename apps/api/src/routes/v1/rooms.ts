@@ -106,5 +106,17 @@ export function createRoomsRouter(options: RoomsRouterOptions): Router {
     },
   );
 
+  router.post(
+    '/rooms/:code/start',
+    requireBearerAuth,
+    validateRequest(roomCodeParamsSchema, 'params'),
+    async (req, res) => {
+      const {player} = req as RequestWithPlayer;
+      const code = roomCodeFromParams(req.params);
+      const result = await roomService.startMatch(player.id, code);
+      res.status(201).json(result);
+    },
+  );
+
   return router;
 }

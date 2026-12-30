@@ -15,6 +15,7 @@ model MatchSession {
   createdAt         DateTime     @default(now()) @db.Timestamptz(6)
   updatedAt         DateTime     @updatedAt @db.Timestamptz(6)
   events            MatchEvent[]
+  room              Room?
 }
 
 model MatchEvent {
@@ -40,16 +41,18 @@ model Player {
 }
 
 model Room {
-  id           String       @id @default(uuid()) @db.Uuid
-  code         String       @unique
-  hostPlayerId String       @db.Uuid
-  hostPlayer   Player       @relation("RoomHost", fields: [hostPlayerId], references: [id], onDelete: Cascade)
-  status       String       @default("lobby")
-  roundsToPlay Int
-  turnSeconds  Int
-  createdAt    DateTime     @default(now()) @db.Timestamptz(6)
-  updatedAt    DateTime     @updatedAt @db.Timestamptz(6)
-  members      RoomMember[]
+  id             String        @id @default(uuid()) @db.Uuid
+  code           String        @unique
+  hostPlayerId   String        @db.Uuid
+  hostPlayer     Player        @relation("RoomHost", fields: [hostPlayerId], references: [id], onDelete: Cascade)
+  status         String        @default("lobby")
+  matchSessionId String?       @unique @db.Uuid
+  matchSession   MatchSession? @relation(fields: [matchSessionId], references: [id], onDelete: SetNull)
+  roundsToPlay   Int
+  turnSeconds    Int
+  createdAt      DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(6)
+  members        RoomMember[]
 }
 
 model RoomMember {

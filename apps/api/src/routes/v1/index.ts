@@ -2,8 +2,10 @@ import type {PrismaClient} from '@prisma/client';
 import {Router} from 'express';
 import {createRequireBearerAuth} from '../../middleware/require-bearer-auth.ts';
 import type {GameSessionService} from '../../services/game-session-service.ts';
+import {createRequireSessionWhenLinked} from '../../middleware/require-session-when-linked.ts';
 import {GuestAuthService} from '../../services/guest-auth-service.ts';
 import {RoomService} from '../../services/room-service.ts';
+import {SessionAccessService} from '../../services/session-access-service.ts';
 import {createAuthRouter} from './auth.ts';
 import {createDictionaryRouter} from './dictionary.ts';
 import {createRoomsRouter} from './rooms.ts';
@@ -22,7 +24,12 @@ export function createV1Router(options: CreateV1RouterOptions): Router {
     options.authTokenPepper,
   );
   const requireBearerAuth = createRequireBearerAuth(guestAuth);
-  const roomService = new RoomService(options.prisma);
+  const sessionAccess = new SessionAccessService(options.prisma);
+  const requireSessionWhenLinked = createRequireSessionWhenLinked(
+    sessionAccess,
+    requireBearerAuth,
+  );
+  const roomService = new RoomService(options.prisma, options.sessionService);
 
   router.use(createDictionaryRouter());
   router.use(
@@ -37,7 +44,13 @@ export function createV1Router(options: CreateV1RouterOptions): Router {
       requireBearerAuth,
     }),
   );
-  router.use(createSessionsRouter(options.sessionService));
+  router.use(
+    createSessionsRouter({
+      sessionService: options.sessionService,
+      sessionAccess,
+      requireSessionWhenLinked,
+    }),
+  );
 
   return router;
 }

@@ -1,4 +1,5 @@
 import request from 'supertest';
+import type {Express} from 'express';
 import {beforeAll, beforeEach, describe, expect, it} from 'vitest';
 import {createApp} from '../app.ts';
 import {loadEnv, resetEnvCacheForTests} from '../config/env.ts';
@@ -7,6 +8,53 @@ import {
   getTestSessionStore,
   resetTestDatabase,
 } from '../test/test-database.ts';
+
+async function createGuest(app: Express, displayName: string) {
+  const response = await request(app)
+    .post('/v1/auth/guest')
+    .send({displayName});
+  expect(response.status).toBe(201);
+  return {
+    token: response.body.token as string,
+    playerId: response.body.player.id as string,
+  };
+}
+
+async function startRoomSession(app: Express) {
+  const host = await createGuest(app, 'Host');
+  const guest = await createGuest(app, 'Guest');
+  const authorization = (token: string) => `Bearer ${token}`;
+
+  const created = await request(app)
+    .post('/v1/rooms')
+    .set('Authorization', authorization(host.token))
+    .send({roundsToPlay: 3});
+  const code = created.body.room.code as string;
+
+  await request(app)
+    .post('/v1/rooms/join')
+    .set('Authorization', authorization(guest.token))
+    .send({code});
+  await request(app)
+    .patch(`/v1/rooms/${code}/ready`)
+    .set('Authorization', authorization(host.token))
+    .send({ready: true});
+  await request(app)
+    .patch(`/v1/rooms/${code}/ready`)
+    .set('Authorization', authorization(guest.token))
+    .send({ready: true});
+
+  const started = await request(app)
+    .post(`/v1/rooms/${code}/start`)
+    .set('Authorization', authorization(host.token));
+  expect(started.status).toBe(201);
+
+  return {
+    host,
+    guest,
+    sessionId: started.body.sessionId as string,
+  };
+}
 
 const players = [
   {id: 'p1', name: 'Ada'},
@@ -170,6 +218,70 @@ describe('session endpoints', () => {
         message: 'Match Already Complete',
       },
     });
+  });
+
+  it('requires authentication for room-linked session operations', async () => {
+    const appInstance = app();
+    const {host, guest, sessionId} = await startRoomSession(appInstance);
+
+    const unauthenticated = await request(appInstance).get(
+      `/v1/sessions/${sessionId}`,
+    );
+    expect(unauthenticated.status).toBe(401);
+
+    const outsider = await createGuest(appInstance, 'Outsider');
+    const forbidden = await request(appInstance)
+      .get(`/v1/sessions/${sessionId}`)
+      .set('Authorization', `Bearer ${outsider.token}`);
+    expect(forbidden.status).toBe(403);
+
+    const member = await request(appInstance)
+      .get(`/v1/sessions/${sessionId}`)
+      .set('Authorization', `Bearer ${guest.token}`);
+    expect(member.status).toBe(200);
+    expect(member.body.sessionId).toBe(sessionId);
+
+    const guestStart = await request(appInstance)
+      .post(`/v1/sessions/${sessionId}/rounds`)
+      .set('Authorization', `Bearer ${guest.token}`)
+      .send({startingWord: 'cat'});
+    expect(guestStart.status).toBe(403);
+
+    await request(appInstance)
+      .post(`/v1/sessions/${sessionId}/rounds`)
+      .set('Authorization', `Bearer ${host.token}`)
+      .send({startingWord: 'cat'})
+      .expect(201);
+
+    const guestExpire = await request(appInstance)
+      .post(`/v1/sessions/${sessionId}/expire-turn`)
+      .set('Authorization', `Bearer ${guest.token}`);
+    expect(guestExpire.status).toBe(403);
+
+    const unauthenticatedMove = await request(appInstance)
+      .post(`/v1/sessions/${sessionId}/moves`)
+      .send({playerId: host.playerId, word: 'cot'});
+    expect(unauthenticatedMove.status).toBe(401);
+
+    const wrongPlayer = await request(appInstance)
+      .post(`/v1/sessions/${sessionId}/moves`)
+      .set('Authorization', `Bearer ${host.token}`)
+      .send({playerId: guest.playerId, word: 'cot'});
+    expect(wrongPlayer.status).toBe(403);
+
+    const move = await request(appInstance)
+      .post(`/v1/sessions/${sessionId}/moves`)
+      .set('Authorization', `Bearer ${host.token}`)
+      .send({playerId: host.playerId, word: 'cot'});
+    expect(move.status).toBe(200);
+  });
+
+  it('keeps unlinked sessions accessible without auth', async () => {
+    const created = await createSession();
+    const response = await request(app()).get(
+      `/v1/sessions/${created.sessionId}`,
+    );
+    expect(response.status).toBe(200);
   });
 
   it('rejects malformed JSON with a validation error', async () => {

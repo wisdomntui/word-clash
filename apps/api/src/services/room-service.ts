@@ -2,14 +2,19 @@ import {Prisma, type PrismaClient} from '@prisma/client';
 import {
   domainError,
   forbiddenError,
+  HttpError,
   notFoundError,
 } from '../errors/http-errors.ts';
 import {generateRoomCode, normalizeRoomCode} from '../lib/room-code.ts';
+import {getProductionDictionary} from '../dictionary.ts';
 import {
   ROOM_STATUS_LOBBY,
+  ROOM_STATUS_STARTING,
   type RoomDto,
   type RoomMemberDto,
 } from '../lib/room-dto.ts';
+import type {SessionDto} from '../lib/session-dto.ts';
+import type {GameSessionService} from './game-session-service.ts';
 import type {
   CreateRoomBody,
   UpdateRoomSettingsBody,
@@ -40,6 +45,7 @@ function toRoomDto(room: RoomWithMembers): RoomDto {
     code: room.code,
     status: room.status as RoomDto['status'],
     hostPlayerId: room.hostPlayerId,
+    ...(room.matchSessionId ? {matchSessionId: room.matchSessionId} : {}),
     settings: {
       roundsToPlay: room.roundsToPlay,
       turnSeconds: room.turnSeconds,
@@ -49,8 +55,17 @@ function toRoomDto(room: RoomWithMembers): RoomDto {
   };
 }
 
+export interface StartMatchResult {
+  room: RoomDto;
+  sessionId: string;
+  session: SessionDto;
+}
+
 export class RoomService {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly gameSessionService: GameSessionService,
+  ) {}
 
   async createRoom(
     playerId: string,
@@ -152,8 +167,106 @@ export class RoomService {
 
   async getRoom(playerId: string, rawCode: string): Promise<RoomDto> {
     const code = normalizeRoomCode(rawCode);
-    const room = await this.requireLobbyRoomForMember(playerId, code);
+    const room = await this.requireActiveRoomForMember(playerId, code);
     return toRoomDto(room);
+  }
+
+  async startMatch(hostPlayerId: string, rawCode: string): Promise<StartMatchResult> {
+    const code = normalizeRoomCode(rawCode);
+    const room = await this.requireActiveRoomForMember(hostPlayerId, code);
+
+    if (room.status !== ROOM_STATUS_LOBBY) {
+      throw domainError(409, 'ROOM_ALREADY_STARTED', 'This match has already started');
+    }
+
+    if (room.hostPlayerId !== hostPlayerId) {
+      throw forbiddenError('Only the host can start the match');
+    }
+
+    if (room.members.length < 2) {
+      throw domainError(
+        409,
+        'NOT_ENOUGH_PLAYERS',
+        'At least 2 players are required to start',
+      );
+    }
+
+    if (!room.members.every((member) => member.isReady)) {
+      throw domainError(
+        409,
+        'NOT_ALL_READY',
+        'All players must be ready before starting',
+      );
+    }
+
+    const players = room.members.map((member) => ({
+      id: member.playerId,
+      name: member.player.displayName,
+    }));
+
+    const created = await this.gameSessionService.createSession({
+      players,
+      roundsToPlay: room.roundsToPlay,
+    });
+
+    const {manifest} = getProductionDictionary();
+    const linked = await this.prisma.room.updateMany({
+      where: {id: room.id, status: ROOM_STATUS_LOBBY},
+      data: {
+        matchSessionId: created.sessionId,
+        status: ROOM_STATUS_STARTING,
+      },
+    });
+
+    if (linked.count === 0) {
+      await this.discardCreatedSession(created.sessionId);
+      throw domainError(409, 'ROOM_ALREADY_STARTED', 'This match has already started');
+    }
+
+    const updated = await this.findActiveRoomByCode(code);
+    if (!updated) {
+      await this.discardCreatedSession(created.sessionId);
+      throw new HttpError(
+        500,
+        'ROOM_START_FAILED',
+        'Room was not found after starting the match',
+      );
+    }
+
+    if (
+      created.sessionId !== updated.matchSessionId ||
+      updated.matchSessionId === null
+    ) {
+      await this.discardCreatedSession(created.sessionId);
+      throw new HttpError(
+        500,
+        'ROOM_START_FAILED',
+        'Room session link failed after start',
+      );
+    }
+
+    const stored = await this.prisma.matchSession.findUnique({
+      where: {id: created.sessionId},
+      select: {dictionaryId: true, dictionaryVersion: true},
+    });
+    if (
+      !stored ||
+      stored.dictionaryId !== manifest.id ||
+      stored.dictionaryVersion !== manifest.version
+    ) {
+      await this.discardCreatedSession(created.sessionId);
+      throw new HttpError(
+        503,
+        'DICTIONARY_MISMATCH',
+        'Session dictionary pin missing after room start',
+      );
+    }
+
+    return {
+      room: toRoomDto(updated),
+      sessionId: created.sessionId,
+      session: created.session,
+    };
   }
 
   async setReady(
@@ -217,8 +330,21 @@ export class RoomService {
     rawCode: string,
   ): Promise<RoomDto | null> {
     const code = normalizeRoomCode(rawCode);
-    const room = await this.findLobbyRoomByCode(code);
+    const room = await this.prisma.room.findFirst({
+      where: {code},
+      include: this.roomInclude(),
+    });
     if (!room) {
+      throw notFoundError(`Room ${code} was not found`);
+    }
+    if (room.status === ROOM_STATUS_STARTING) {
+      throw domainError(
+        409,
+        'MATCH_STARTING',
+        'Cannot leave the room after the match has started',
+      );
+    }
+    if (room.status !== ROOM_STATUS_LOBBY) {
       throw notFoundError(`Room ${code} was not found`);
     }
 
@@ -279,6 +405,18 @@ export class RoomService {
     });
   }
 
+  private async findActiveRoomByCode(
+    code: string,
+  ): Promise<RoomWithMembers | null> {
+    return this.prisma.room.findFirst({
+      where: {
+        code,
+        status: {in: [ROOM_STATUS_LOBBY, ROOM_STATUS_STARTING]},
+      },
+      include: this.roomInclude(),
+    });
+  }
+
   private async requireLobbyRoomForMember(
     playerId: string,
     code: string,
@@ -288,6 +426,25 @@ export class RoomService {
       throw notFoundError(`Room ${code} was not found`);
     }
 
+    return this.assertRoomMember(room, playerId);
+  }
+
+  private async requireActiveRoomForMember(
+    playerId: string,
+    code: string,
+  ): Promise<RoomWithMembers> {
+    const room = await this.findActiveRoomByCode(code);
+    if (!room) {
+      throw notFoundError(`Room ${code} was not found`);
+    }
+
+    return this.assertRoomMember(room, playerId);
+  }
+
+  private assertRoomMember(
+    room: RoomWithMembers,
+    playerId: string,
+  ): RoomWithMembers {
     const isMember = room.members.some(
       (member) => member.playerId === playerId,
     );
@@ -296,6 +453,12 @@ export class RoomService {
     }
 
     return room;
+  }
+
+  private async discardCreatedSession(sessionId: string): Promise<void> {
+    await this.prisma.matchSession
+      .delete({where: {id: sessionId}})
+      .catch(() => undefined);
   }
 
   private async assertPlayerNotInAnotherLobby(playerId: string): Promise<void> {
