@@ -358,7 +358,7 @@ transition the room-linked `MatchSession` into an online starting-word
 screen and authoritative play route (bearer + room membership on session
 APIs). Recover session context on reload via room code and server state.
 REST poll remains acceptable for lobby until realtime transport is
-chosen. See `docs/plans/phase-6-rooms-lobby-handoff.md`.
+chosen. See `DEVELOPMENT-STATUS.md` and this section for current status.
 
 Implement:
 
