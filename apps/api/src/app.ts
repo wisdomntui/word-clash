@@ -34,7 +34,14 @@ export function createApp(options: CreateAppOptions) {
   app.use(express.json({limit: '32kb'}));
 
   app.use(createHealthRouter(options.prisma));
-  app.use('/v1', createV1Router(sessionService));
+  app.use(
+    '/v1',
+    createV1Router({
+      sessionService,
+      prisma: options.prisma,
+      authTokenPepper: env.AUTH_TOKEN_PEPPER,
+    }),
+  );
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

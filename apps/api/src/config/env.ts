@@ -18,6 +18,7 @@ const envSchema = z.object({
         .filter(Boolean),
     ),
   DATABASE_URL: z.string().min(1).optional(),
+  AUTH_TOKEN_PEPPER: z.string().min(16),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -51,6 +51,13 @@ export function notFoundError(
   return new HttpError(404, 'NOT_FOUND', message, details);
 }
 
+export function unauthorizedError(
+  message: string,
+  details: ErrorDetails = [],
+): HttpError {
+  return new HttpError(401, 'UNAUTHORIZED', message, details);
+}
+
 export function domainError(
   statusCode: 409 | 422,
   code: string,
