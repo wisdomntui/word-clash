@@ -23,4 +23,13 @@ describe('session-api-errors', () => {
     const error = new ApiError(422, 'MOVE_REJECTED', Reason.NOT_YOUR_TURN);
     expect(mapMoveApiError(error)).toBe('It is not this player’s turn.');
   });
+
+  it('maps active-player-only move 403', () => {
+    const error = new ApiError(
+      403,
+      'FORBIDDEN',
+      'Only the active player can submit a move in an online match',
+    );
+    expect(mapMoveApiError(error)).toBe('You cannot perform that action.');
+  });
 });

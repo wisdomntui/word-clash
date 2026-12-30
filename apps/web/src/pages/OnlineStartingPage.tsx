@@ -1,8 +1,12 @@
-import {Link, useSearchParams} from 'react-router-dom';
+import {useEffect} from 'react';
+import {Link, useNavigate, useSearchParams} from 'react-router-dom';
+import {Button} from '../components/common/Button.tsx';
 import {buttonSurfaceClassName} from '../components/common/buttonStyles.ts';
 import {ChevronLeftIcon} from '../features/game-setup/components/SetupIcons.tsx';
 import {HourglassIcon} from '../features/online/components/OnlineIcons.tsx';
 import {OnlineSessionGate} from '../features/online/components/OnlineSessionGate.tsx';
+import {onlineMatchPathForSession} from '../features/online/utils/match-routes.ts';
+import {useOnlineMatch} from '../hooks/useOnlineMatch.ts';
 import {classNames} from '../utils/classNames.ts';
 import {AppLayout} from '../components/layout/AppLayout.tsx';
 
@@ -17,8 +21,48 @@ const homeOutlineButtonClass = classNames(
 );
 
 export function OnlineStartingPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const roomCode = searchParams.get('code')?.trim().toUpperCase() ?? '';
+  const {
+    bootstrapFromRoomCode,
+    bootstrapStatus,
+    loadError,
+    session,
+    lastCompletedRound,
+  } = useOnlineMatch();
+  useEffect(() => {
+    if (!roomCode) {
+      return;
+    }
+    void bootstrapFromRoomCode(roomCode);
+  }, [bootstrapFromRoomCode, roomCode]);
+
+  useEffect(() => {
+    if (bootstrapStatus !== 'ready' || !session) {
+      return;
+    }
+    const path = onlineMatchPathForSession(session, lastCompletedRound);
+    navigate(path, {replace: true});
+  }, [
+    bootstrapStatus,
+    lastCompletedRound,
+    navigate,
+    session,
+  ]);
+
+  const missingCode = !roomCode;
+  const showBootstrapError = bootstrapStatus === 'error' || missingCode;
+  const bootstrapMessage = missingCode
+    ? 'Room code is missing from the link.'
+    : loadError;
+
+  function retryBootstrap() {
+    if (!roomCode) {
+      return;
+    }
+    void bootstrapFromRoomCode(roomCode);
+  }
 
   return (
     <OnlineSessionGate>
@@ -50,6 +94,23 @@ export function OnlineStartingPage() {
               <p className="text-xs text-text-muted">Room {roomCode}</p>
             ) : null}
           </div>
+          {showBootstrapError ? (
+            <div
+              role="alert"
+              className="flex w-full max-w-sm flex-col gap-3 text-sm text-text"
+            >
+              <p>{bootstrapMessage}</p>
+              {roomCode ? (
+                <Button
+                  variant="secondary"
+                  className="min-h-11 self-center"
+                  onClick={retryBootstrap}
+                >
+                  Retry
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <div className="mt-auto pb-2">

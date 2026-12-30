@@ -181,6 +181,25 @@ export function OnlineMatchProvider({children}: {children: ReactNode}) {
         }
         return next;
       });
+
+      if (nextSession.lastCompletedRound) {
+        setLastCompletedRound(nextSession.lastCompletedRound);
+      } else {
+        const polledRound = nextSession.currentRound;
+        if (polledRound?.status === RoundStatus.Completed) {
+          setLastCompletedRound(polledRound);
+        } else if (
+          instanceChanged &&
+          polledRound?.status === RoundStatus.Active
+        ) {
+          setLastCompletedRound(null);
+        } else if (
+          nextSession.phase === SessionPhase.RoundActive &&
+          !nextSession.lastCompletedRound
+        ) {
+          setLastCompletedRound(null);
+        }
+      }
     },
     [],
   );
@@ -227,7 +246,6 @@ export function OnlineMatchProvider({children}: {children: ReactNode}) {
 
       const promise = (async () => {
         bootstrapInFlight.current = true;
-        setBootstrapStatus('loading');
         setLoadError(null);
 
         try {
@@ -246,6 +264,14 @@ export function OnlineMatchProvider({children}: {children: ReactNode}) {
             throw new Error('This room has not started a match yet.');
           }
 
+          const sameSession =
+            sessionIdRef.current === linkedSessionId &&
+            sessionRef.current != null;
+
+          if (!sameSession) {
+            setBootstrapStatus('loading');
+          }
+
           const sessionResult = await api.getSession(linkedSessionId);
           if (sessionResult.sessionId !== linkedSessionId) {
             throw new Error('Match session mismatch.');
@@ -255,16 +281,24 @@ export function OnlineMatchProvider({children}: {children: ReactNode}) {
             roomCode: normalized,
             sessionId: linkedSessionId,
           });
-          activeRoundInstanceRef.current =
-            sessionResult.session.activeRoundInstanceId;
           setRoomCode(normalized);
           setSessionId(linkedSessionId);
           setRoom(nextRoom);
-          sessionRef.current = sessionResult.session;
-          setSession(sessionResult.session);
-          setWordHistory(
-            reconcileWordHistory([], sessionResult.session.currentRound),
-          );
+
+          if (sameSession) {
+            ingestSession(linkedSessionId, sessionResult.session);
+          } else {
+            activeRoundInstanceRef.current =
+              sessionResult.session.activeRoundInstanceId;
+            sessionRef.current = sessionResult.session;
+            setSession(sessionResult.session);
+            setWordHistory(
+              reconcileWordHistory([], sessionResult.session.currentRound),
+            );
+            setLastCompletedRound(
+              sessionResult.session.lastCompletedRound ?? null,
+            );
+          }
           setBootstrapStatus('ready');
         } catch (error) {
           setLoadError(bootstrapFailureMessage(error));
@@ -283,7 +317,7 @@ export function OnlineMatchProvider({children}: {children: ReactNode}) {
         }
       }
     },
-    [api, player],
+    [api, ingestSession, player],
   );
 
   const bootstrapFromRoomCode = useCallback(
