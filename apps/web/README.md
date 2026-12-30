@@ -2,6 +2,10 @@
 
 React + TypeScript + Vite frontend. Game rules live in `@word-clash/game-engine`; import session APIs and types from `src/services/game-engine.ts` in UI code. Feature code lives under `src/features/`; shared UI under `src/components/common/` and `src/components/layout/` (see `.cursor/rules/frontend.mdc`).
 
+## Online API (Phase 6+)
+
+Guest identity and lobby calls use `VITE_API_BASE_URL` (default `http://localhost:3000`). Copy `.env.example` to `.env` when developing against a local API. `OnlinePlayerProvider` (in `RootProviders`) persists the guest token in `localStorage`; use `useOnlinePlayer()` and `services/online-api.ts` from upcoming online screens.
+
 ## Scripts
 
 | Command | Purpose |
