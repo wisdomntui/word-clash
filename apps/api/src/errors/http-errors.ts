@@ -58,6 +58,13 @@ export function unauthorizedError(
   return new HttpError(401, 'UNAUTHORIZED', message, details);
 }
 
+export function forbiddenError(
+  message: string,
+  details: ErrorDetails = [],
+): HttpError {
+  return new HttpError(403, 'FORBIDDEN', message, details);
+}
+
 export function domainError(
   statusCode: 409 | 422,
   code: string,

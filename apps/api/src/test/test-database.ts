@@ -27,5 +27,7 @@ export async function resetTestDatabase(): Promise<void> {
   const client = getTestPrisma();
   await client.matchEvent.deleteMany();
   await client.matchSession.deleteMany();
+  await client.roomMember.deleteMany();
+  await client.room.deleteMany();
   await client.player.deleteMany();
 }

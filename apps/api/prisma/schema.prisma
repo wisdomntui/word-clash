@@ -30,9 +30,37 @@ model MatchEvent {
 }
 
 model Player {
-  id          String   @id @default(uuid()) @db.Uuid
-  displayName String
-  tokenHash   String   @unique
-  createdAt   DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+  id              String       @id @default(uuid()) @db.Uuid
+  displayName     String
+  tokenHash       String       @unique
+  createdAt       DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @db.Timestamptz(6)
+  hostedRooms     Room[]       @relation("RoomHost")
+  roomMemberships RoomMember[]
+}
+
+model Room {
+  id           String       @id @default(uuid()) @db.Uuid
+  code         String       @unique
+  hostPlayerId String       @db.Uuid
+  hostPlayer   Player       @relation("RoomHost", fields: [hostPlayerId], references: [id], onDelete: Cascade)
+  status       String       @default("lobby")
+  roundsToPlay Int
+  turnSeconds  Int
+  createdAt    DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(6)
+  members      RoomMember[]
+}
+
+model RoomMember {
+  id       String   @id @default(uuid()) @db.Uuid
+  roomId   String   @db.Uuid
+  room     Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  playerId String   @db.Uuid
+  player   Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  isReady  Boolean  @default(false)
+  joinedAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([roomId, playerId])
+  @@index([playerId])
 }
