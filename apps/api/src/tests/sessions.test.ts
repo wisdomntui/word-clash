@@ -206,6 +206,8 @@ describe('session endpoints', () => {
     expect(completed.body.session.phase).toBe('match-complete');
     expect(completed.body.session.match.winnerId).toBe('p2');
     expect(completed.body.session.currentRound).toBeNull();
+    expect(completed.body.session.lastCompletedRound?.status).toBe('completed');
+    expect(completed.body.session.lastCompletedRound?.winnerId).toBe('p2');
 
     const duplicate = await request(app()).post(
       `/v1/sessions/${created.sessionId}/complete-round`,
@@ -268,6 +270,12 @@ describe('session endpoints', () => {
       .set('Authorization', `Bearer ${host.token}`)
       .send({playerId: guest.playerId, word: 'cot'});
     expect(wrongPlayer.status).toBe(403);
+
+    const guestOutOfTurn = await request(appInstance)
+      .post(`/v1/sessions/${sessionId}/moves`)
+      .set('Authorization', `Bearer ${guest.token}`)
+      .send({playerId: guest.playerId, word: 'cot'});
+    expect(guestOutOfTurn.status).toBe(403);
 
     const move = await request(appInstance)
       .post(`/v1/sessions/${sessionId}/moves`)

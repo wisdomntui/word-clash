@@ -6,7 +6,7 @@ export function activePlayerIdFromSession(session: SessionDto): string | null {
   if (!round) {
     return null;
   }
-  return session.match.players[round.activePlayerIndex]?.id ?? null;
+  return round.players[round.activePlayerIndex]?.id ?? null;
 }
 
 export function assertActivePlayerForExpire(
@@ -17,6 +17,18 @@ export function assertActivePlayerForExpire(
   if (activePlayerId !== playerId) {
     throw forbiddenError(
       'Only the active player can expire the turn in an online match',
+    );
+  }
+}
+
+export function assertActivePlayerForMove(
+  session: SessionDto,
+  playerId: string,
+): void {
+  const activePlayerId = activePlayerIdFromSession(session);
+  if (activePlayerId !== playerId) {
+    throw forbiddenError(
+      'Only the active player can submit a move in an online match',
     );
   }
 }

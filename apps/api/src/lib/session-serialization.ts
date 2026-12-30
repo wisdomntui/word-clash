@@ -25,9 +25,13 @@ type SerializedMatchState = Omit<MatchState, 'recordedRoundInstanceIds'> & {
   recordedRoundInstanceIds: string[];
 };
 
-export type SerializedGameSession = Omit<GameSession, 'match' | 'currentRound'> & {
+export type SerializedGameSession = Omit<
+  GameSession,
+  'match' | 'currentRound' | 'lastCompletedRound'
+> & {
   match: SerializedMatchState;
   currentRound: SerializedRoundState | null;
+  lastCompletedRound: SerializedRoundState | null;
 };
 
 function serializeRound(round: RoundState): SerializedRoundState {
@@ -97,6 +101,9 @@ export function serializeGameSession(session: GameSession): SerializedGameSessio
     currentRound: session.currentRound
       ? serializeRound(session.currentRound)
       : null,
+    lastCompletedRound: session.lastCompletedRound
+      ? serializeRound(session.lastCompletedRound)
+      : null,
     activeRoundInstanceId: session.activeRoundInstanceId,
     nextRoundInstanceSequence: session.nextRoundInstanceSequence,
   };
@@ -110,6 +117,9 @@ export function deserializeGameSession(
     phase: data.phase as SessionPhase,
     currentRound: data.currentRound
       ? deserializeRound(data.currentRound)
+      : null,
+    lastCompletedRound: data.lastCompletedRound
+      ? deserializeRound(data.lastCompletedRound)
       : null,
     activeRoundInstanceId: data.activeRoundInstanceId,
     nextRoundInstanceSequence: data.nextRoundInstanceSequence,

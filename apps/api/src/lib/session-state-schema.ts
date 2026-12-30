@@ -32,6 +32,7 @@ export const serializedGameSessionSchema = z.object({
   match: serializedMatchSchema,
   phase: z.enum(['awaiting-round', 'round-active', 'match-complete']),
   currentRound: serializedRoundSchema.nullable(),
+  lastCompletedRound: serializedRoundSchema.nullable().optional(),
   activeRoundInstanceId: z.string().nullable(),
   nextRoundInstanceSequence: z.number().int().positive(),
 });

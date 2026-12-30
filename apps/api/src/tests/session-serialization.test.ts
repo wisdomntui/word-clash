@@ -74,5 +74,20 @@ describe('session-serialization', () => {
     const serialized = serializeGameSession(session);
     const restored = deserializeGameSession(serialized);
     expect(restored.match.players).toHaveLength(2);
+    expect(restored.lastCompletedRound).toBeNull();
+  });
+
+  it('defaults missing lastCompletedRound for older stored sessions', () => {
+    const session = createGameSession({
+      players: [
+        {id: 'a', name: 'A'},
+        {id: 'b', name: 'B'},
+      ],
+      roundsToPlay: 1,
+    });
+    const serialized = serializeGameSession(session);
+    const {lastCompletedRound: _ignored, ...legacy} = serialized;
+    const restored = parseStoredSessionState(legacy);
+    expect(restored.lastCompletedRound).toBeNull();
   });
 });

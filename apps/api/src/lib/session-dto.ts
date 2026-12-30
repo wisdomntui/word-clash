@@ -27,6 +27,7 @@ export interface SessionDto {
   match: MatchDto;
   phase: GameSession['phase'];
   currentRound: RoundDto | null;
+  lastCompletedRound: RoundDto | null;
   activeRoundInstanceId: string | null;
   nextRoundInstanceSequence: number;
 }
@@ -64,6 +65,9 @@ export function toSessionDto(session: GameSession): SessionDto {
     phase: session.phase,
     currentRound: session.currentRound
       ? toRoundDto(session.currentRound)
+      : null,
+    lastCompletedRound: session.lastCompletedRound
+      ? toRoundDto(session.lastCompletedRound)
       : null,
     activeRoundInstanceId: session.activeRoundInstanceId,
     nextRoundInstanceSequence: session.nextRoundInstanceSequence,

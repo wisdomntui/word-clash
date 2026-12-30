@@ -1,7 +1,10 @@
 import type {RequestHandler} from 'express';
 import {Router} from 'express';
 import {forbiddenError} from '../../errors/http-errors.ts';
-import {assertActivePlayerForExpire} from '../../lib/linked-session-rules.ts';
+import {
+  assertActivePlayerForExpire,
+  assertActivePlayerForMove,
+} from '../../lib/linked-session-rules.ts';
 import type {RequestWithPlayer} from '../../middleware/require-bearer-auth.ts';
 import {
   type RequestWithSessionGate,
@@ -80,6 +83,8 @@ export function createSessionsRouter(
         if (req.body.playerId !== player.id) {
           throw forbiddenError('playerId must match the authenticated player');
         }
+        const current = await service.getSession(sessionId);
+        assertActivePlayerForMove(current.session, player.id);
       }
 
       const result = await service.submitMove(
