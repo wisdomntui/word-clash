@@ -12,6 +12,10 @@ import {OnlineCreateRoomPage} from '../pages/OnlineCreateRoomPage.tsx';
 import {OnlineHubPage} from '../pages/OnlineHubPage.tsx';
 import {OnlineJoinRoomPage} from '../pages/OnlineJoinRoomPage.tsx';
 import {OnlineLobbyPage} from '../pages/OnlineLobbyPage.tsx';
+import {OnlineMatchResultPage} from '../pages/OnlineMatchResultPage.tsx';
+import {OnlinePlayPage} from '../pages/OnlinePlayPage.tsx';
+import {OnlineRoundResultPage} from '../pages/OnlineRoundResultPage.tsx';
+import {OnlineStartWordPage} from '../pages/OnlineStartWordPage.tsx';
 import {OnlineStartingPage} from '../pages/OnlineStartingPage.tsx';
 
 export function AppRoutes() {
@@ -23,6 +27,10 @@ export function AppRoutes() {
       <Route path="/online/join" element={<OnlineJoinRoomPage />} />
       <Route path="/online/lobby/:code" element={<OnlineLobbyPage />} />
       <Route path="/online/starting" element={<OnlineStartingPage />} />
+      <Route path="/online/start-word" element={<OnlineStartWordPage />} />
+      <Route path="/online/play" element={<OnlinePlayPage />} />
+      <Route path="/online/round-result" element={<OnlineRoundResultPage />} />
+      <Route path="/online/match-result" element={<OnlineMatchResultPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/setup" element={<GameSetupPage />} />
       <Route path="/players" element={<PlayerSetupPage />} />
