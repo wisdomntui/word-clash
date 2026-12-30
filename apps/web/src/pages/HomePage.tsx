@@ -38,7 +38,7 @@ export function HomePage() {
           Outlast your opponents.
         </p>
         <div className="mt-auto flex w-[88%] max-w-sm flex-col gap-3.5 pb-4 pt-16">
-          <Link to="/setup" className={homePrimaryButtonClass}>
+          <Link to="/online" className={homePrimaryButtonClass}>
             Play Online
           </Link>
           <Link to="/setup" className={homeSecondaryButtonClass}>

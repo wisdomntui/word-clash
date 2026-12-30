@@ -8,11 +8,21 @@ import {PlayerSetupPage} from '../pages/PlayerSetupPage.tsx';
 import {RoundResultPage} from '../pages/RoundResultPage.tsx';
 import {SettingsPage} from '../pages/SettingsPage.tsx';
 import {StartWordPage} from '../pages/StartWordPage.tsx';
+import {OnlineCreateRoomPage} from '../pages/OnlineCreateRoomPage.tsx';
+import {OnlineHubPage} from '../pages/OnlineHubPage.tsx';
+import {OnlineJoinRoomPage} from '../pages/OnlineJoinRoomPage.tsx';
+import {OnlineLobbyPage} from '../pages/OnlineLobbyPage.tsx';
+import {OnlineStartingPage} from '../pages/OnlineStartingPage.tsx';
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/online" element={<OnlineHubPage />} />
+      <Route path="/online/create" element={<OnlineCreateRoomPage />} />
+      <Route path="/online/join" element={<OnlineJoinRoomPage />} />
+      <Route path="/online/lobby/:code" element={<OnlineLobbyPage />} />
+      <Route path="/online/starting" element={<OnlineStartingPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/setup" element={<GameSetupPage />} />
       <Route path="/players" element={<PlayerSetupPage />} />
