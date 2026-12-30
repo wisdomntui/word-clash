@@ -1,6 +1,6 @@
 # Word Clash — Development Status
 
-**Last updated:** 2026-12-30 (Phase 6.2 rooms / lobby REST API)
+**Last updated:** 2026-12-30 (Phase 6.3 room start + session authorization)
 
 This file records **implemented** progress so a new agent can continue without prior chat context. For rules, workflow, and product intent, see `AGENTS.md`. For the phased plan, see `WORD-CLASH-ROADMAP.md`. For Cursor behaviour, see `.cursor/rules/`. For UI visuals, see `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`.
 
@@ -25,7 +25,7 @@ Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web`
 
 ## B. Current Development Phase
 
-**Roadmap position:** **Phase 5 (Persistence and data model)** — **complete** on `main`. **Phase 6 (Authentication, rooms, lobby)** — **in progress:** **6.0–6.1** committed on `main`; **6.2** rooms API in working tree (uncommitted); **6.3–6.7** not started. **Phase 3** pass-and-play remains playable; **Home visual polish** is still an open follow-up. **Phase 7** (realtime online play) follows Phase 6.
+**Roadmap position:** **Phase 5 (Persistence and data model)** — **complete** on `main`. **Phase 6 (Authentication, rooms, lobby)** — **in progress:** **6.0–6.2** on `main`; **6.3** room start + session authz in working tree (uncommitted); **6.4–6.7** not started. **Phase 3** pass-and-play remains playable; **Home visual polish** is still an open follow-up. **Phase 7** (realtime online play) follows Phase 6.
 
 **Phase 6 execution plan:** substeps **6.0–6.7** are defined in Cursor plan `phase_6_rooms_lobby` (under `.cursor/plans/`). Run **one substep per PR/session**. Product choice locked: **guest-only** auth (no sign-up UI). **Play Online** should route to `/online` hub once **6.5** lands; until then Home still sends both play buttons to pass-and-play `/setup`.
 
@@ -38,7 +38,8 @@ Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web`
 - Phase **6.0** is **done (committed, e.g. `65c55c4`):** six online lobby references in `docs/design/references/` registered **Available** in `docs/design/WORD-CLASH-DESIGN-SYSTEM.md`. Implementation should follow these for **6.5–6.6** (or match setup/player patterns if references are absent).
 - Phase **6.1** is **done:** `Player` Prisma model, `AUTH_TOKEN_PEPPER`, `POST /v1/auth/guest`, `GET /v1/auth/me` (bearer), HMAC token hashing, integration tests. Session routes remain unauthenticated until **6.3**.
 - Phase **6.2** is **done:** `Room` / `RoomMember` models, bearer-protected `/v1/rooms*` (create, join, get, ready, settings, leave), 2–6 capacity, host transfer on leave, settings match pass-and-play options (3/5/10 rounds, 10–30s turns).
-- Phase **6.3–6.7** are **not started** in `apps/web` (no online routes). **Next code step:** **6.3** — room start → `MatchSession` + session authz.
+- Phase **6.3** is **done:** `POST /v1/rooms/:code/start` (host, all ready, ≥2 players) → `MatchSession`; room `matchSessionId` + `starting` status; failed link discards orphan session rows; leave after start → `409 MATCH_STARTING`. Room-linked `/v1/sessions/*` require bearer + membership; linked `submitMove` / `expire-turn` / `startRound` enforce player/host rules. Unlinked sessions (direct create) stay open for tests/dev.
+- Phase **6.4–6.7** are **not started** in `apps/web` (no online routes). **Next code step:** **6.4** — web API client + `OnlinePlayerProvider`.
 - Phase **2.1** is **done:** semantic theme tokens, persisted light/dark (on user toggle), app shell, `@word-clash/game-engine` wired.
 - Phase **2.2** is **done:** shared components under `apps/web/src/components/common/` and layout under `components/layout/`.
 - Phase **3.1** is **committed** at `c775337`: `react-router-dom`, `AppLayout`, Home, Settings. Appearance is changed only on Settings. Home follows `docs/design/references/home-light-dark.webp` in structure and copy, but browser inspection still found visual gaps (logo stacking, blob placement, button radius).
@@ -51,7 +52,7 @@ Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web`
 - Phase **3.7** — Playwright under `apps/web/src/test/e2e/` with `playwright.config.ts` (Vite `webServer`, mobile viewport, failure traces). **`pnpm --filter web test:e2e`** — **12 tests in 4 files** covering setup/validation, turns/timeout elimination, a three-round match to winner, and leave-match confirm/cancel. Shared helpers in `src/test/e2e/helpers/pass-and-play.ts`; storage cleared per test.
 - **Frontend layout** follows **`frontend.mdc`:** `features/` (`game-setup`, `player-setup`, `gameplay`, `home`, `round-result`, `match-result`), `pages/`, `routes/`, `hooks/` (all custom hooks, including `useTurnTimer`), `context/` (theme and pass-and-play providers), `components/common/` + `components/layout/`, `services/`, `utils/`, `config/`, and `styles/`. Game-session and setup *logic* stays in `features/gameplay/` and `features/game-setup/`; providers and context objects live in `context/`.
 
-**Next logical milestone:** **Phase 6.3** (start match from room + session authz), then **6.4** (web API client). Home polish and Play Online wiring wait until **6.5+**.
+**Next logical milestone:** **Phase 6.4** (web API client), then **6.5+** online UI. Home polish and Play Online wiring wait until **6.5**.
 
 ---
 
@@ -73,14 +74,14 @@ Root `package.json` exposes `dev:web`, `dev:api`, and `test:e2e:web`. `apps/web`
 | Engine public API | **Completed** | Exports in `packages/game-engine/src/index.ts` |
 | Engine tests | **Completed** | 13 files, 72 tests; `vitest.config.ts` scopes `src/**/*.test.ts` |
 | Engine integration example script | **Not Started** | Optional roadmap exit; tests substitute today |
-| `apps/api` | **In Progress** (Phase 6) | Express app; `/v1/auth/*`, `/v1/rooms/*`, `/v1/sessions/*` (sessions open until 6.3); Prisma/PostgreSQL |
+| `apps/api` | **In Progress** (Phase 6) | Express app; `/v1/auth/*`, `/v1/rooms/*` (incl. start), `/v1/sessions/*` (auth when room-linked); Prisma/PostgreSQL |
 | Phase 4 API foundation | **Completed** | See `apps/api/src/`; tests in `apps/api/src/tests/` |
 | Phase 5 persistence | **Completed** | `apps/api/prisma/`; `PrismaSessionStore`; `session-serialization` + Zod; optimistic `updatedAt`; `docker-compose.yml`; `DATABASE_URL` in `.env.example` |
 | Shared dictionary load path | **Completed** | `loadDictionaryFromText` in `@word-clash/dictionary`; API `loadDictionarySync`; web `load-from-text` subpath; isomorphic `sha256` for manifest checks |
 | Phase 6.0 online design references | **Completed** | Six `online-*-light-dark.webp` + registry rows in design system (`65c55c4`) |
 | Phase 6.1 guest authentication | **Completed** | `Player` table; `POST /v1/auth/guest`, `GET /v1/auth/me`; `AUTH_TOKEN_PEPPER`; bearer middleware |
 | Phase 6.2 rooms + lobby REST | **Completed** | `/v1/rooms`, join, get, ready, settings, leave; Prisma `Room` + `RoomMember` |
-| Phase 6.3 session authz + start | **Not Started** | No room start → session; `/v1/sessions` still unauthenticated |
+| Phase 6.3 session authz + start | **Completed** | `POST …/start`; `Room.matchSessionId`; conditional session bearer |
 | Phase 6.4–6.6 web online flow | **Not Started** | No `VITE_API_BASE_URL`, online routes, or `features/online/` |
 | `apps/web` UI / pass-and-play screens | **Completed** | 3.1–3.5 screens + briefing + leave modal; Home visual polish still open |
 | Phase 3.1 navigation + Home/Settings | **Completed** | `/`, `/settings`; committed in `c775337` |
@@ -131,7 +132,7 @@ Verified in source and/or tests (see section H):
 
 ## E. Work in Progress
 
-- **Phase 6 (online lobby):** **6.0–6.1** on `main`; **6.2** rooms API implemented (commit pending); **6.3** start match + session authz is next. Detailed substeps **6.1–6.7** in Cursor plan `phase_6_rooms_lobby` (`.cursor/plans/`).
+- **Phase 6 (online lobby):** **6.0–6.2** on `main`; **6.3** start + session authz implemented (commit pending); **6.4** web API client next. Plan `phase_6_rooms_lobby` (`.cursor/plans/`).
 - **Phase 1 polish:** Broader session integration tests (sudden-death decisive round via moves; optional engine-only walkthrough).
 - **Phase 3:** Home visual fidelity to `home-light-dark.webp` still needs a closer pass.
 
@@ -142,8 +143,8 @@ Verified in source and/or tests (see section H):
 Suggested order (map to `WORD-CLASH-ROADMAP.md` and plan `phase_6_rooms_lobby`):
 
 1. ~~**Phase 6.0–6.1**~~ — **committed** on `main`.
-2. **Commit Phase 6.2** — room / lobby REST API (working tree).
-3. **Phase 6.3** — `POST .../start` → `MatchSession`; authorize `/v1/sessions` when room-linked.
+2. ~~**Phase 6.2**~~ — **committed** on `main`.
+3. **Commit Phase 6.3** — room start + session authorization (working tree).
 4. **Phase 6.4** — Web API client + `OnlinePlayerProvider`.
 5. **Phase 6.5** — `/online` hub, create, join; Home **Play Online** → `/online`.
 6. **Phase 6.6** — Lobby UI (poll), `/online/starting`, leave lobby modal.
@@ -168,7 +169,7 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md` and plan `phase_6_rooms_lobby`):
 - **Stale `GameSession` references:** `completeRound` uses a `WeakMap` on object identity to block double-complete on the **same** session object; shallow clones or discarded return values can still be misused — callers must chain `session = result.session`.
 - **TypeScript versions:** `game-engine` uses TS ^7; `apps/web` and `apps/api` use ~6.0.x — intentional split unless unified later.
 - **Root scripts:** No single `pnpm test` / `pnpm typecheck` for whole monorepo.
-- **API:** Sessions persist in PostgreSQL via Prisma; restart recovery is covered by integration tests (Testcontainers or `DATABASE_URL`). **Guest auth** via `POST /v1/auth/guest` and `GET /v1/auth/me`; `/v1/sessions` still unauthenticated until **6.3**. Local `.env` needs `AUTH_TOKEN_PEPPER` (min 16 chars; see `.env.example`). `GET /v1/dictionary` returns manifest metadata only (not the word list). Copy `apps/api/.env.example` to `.env` and run root `docker compose up -d` for local Postgres. API integration tests use `fileParallelism: false` because they share one database.
+- **API:** Sessions persist in PostgreSQL via Prisma; restart recovery is covered by integration tests (Testcontainers or `DATABASE_URL`). **Guest auth** via `POST /v1/auth/guest` and `GET /v1/auth/me`. **Room-linked** sessions require bearer + room membership on `/v1/sessions/:id` and mutations; unlinked sessions remain open. Local `.env` needs `AUTH_TOKEN_PEPPER` (min 16 chars; see `.env.example`). `GET /v1/dictionary` returns manifest metadata only (not the word list). Copy `apps/api/.env.example` to `.env` and run root `docker compose up -d` for local Postgres; run `pnpm --filter api exec prisma migrate deploy` after pull. API integration tests use `fileParallelism: false` because they share one database.
 - **Phase 6 web routes (planned, not in repo):** `/online`, `/online/create`, `/online/join`, `/online/lobby/:code`, `/online/starting` — see plan `phase_6_rooms_lobby`.
 - **Web tests:** Vitest specs under `src/test/unit/` and `src/test/components/`; Playwright under `src/test/e2e/`. Component tests use `happy-dom` (not `jsdom`). Mocks `load-dictionary` in provider/page tests with `src/test/fixtures/dictionary-fixture.ts`.
 - **Web frontend layout:** Matches `frontend.mdc` — see bullet under section B (**Frontend layout**). Settings remains a thin `pages/SettingsPage.tsx` using shared components (no `features/settings/` yet).
@@ -282,6 +283,15 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md` and plan `phase_6_rooms_lobby`):
 | `pnpm --filter api test` | **Pass** — 40 tests (with local `DATABASE_URL`; after review fixes) |
 | `pnpm --filter api build` | **Pass** |
 
+**Run on 2026-12-30** (Phase 6.3 room start + session authz, post–review fixes):
+
+| Check | Result |
+|-------|--------|
+| `pnpm --filter api test` | **Pass** — 47 tests (with local `DATABASE_URL`) |
+| `pnpm --filter api test:unit` | **Pass** — 4 serialization tests |
+| `pnpm --filter api typecheck` | **Pass** |
+| `pnpm --filter api build` | **Pass** |
+
 **Run on 2026-12-30** (Phase 6.1 guest auth API):
 
 | Check | Result |
@@ -318,10 +328,10 @@ Suggested order (map to `WORD-CLASH-ROADMAP.md` and plan `phase_6_rooms_lobby`):
 | Item | Value |
 |------|--------|
 | **Branch** | `main` |
-| **Latest commit (verified)** | `a78c985` — guest auth tests + dev status. **`88a48f8`** — guest auth; **`65c55c4`** — online design refs. Run `git log -3 --oneline` to confirm. |
+| **Latest commit (verified)** | `786c72b` — docs after 6.2; **`3c78fb9`** — room lobby REST API. Run `git log -3 --oneline` to confirm. |
 | **Prior web milestones** | `f2b0f8e` — round/match results; `df8e5fc` — standings UI |
 | **Prior engine milestone** | `a7be102` — game session layer and duplicate-round guards |
-| **Working tree (at inspection)** | **Dirty** — Phase **6.2** rooms API + `DEVELOPMENT-STATUS.md` updates (uncommitted). No `apps/web` online code yet. |
+| **Working tree (at inspection)** | **Dirty** — Phase **6.3** room start + session authz (+ review fixes) and `DEVELOPMENT-STATUS.md` (uncommitted). No `apps/web` online code yet. |
 
 No sensitive credentials observed in tracked files during this inspection.
 
@@ -329,9 +339,9 @@ No sensitive credentials observed in tracked files during this inspection.
 
 ## J. Recommended Next Steps
 
-1. **Commit Phase 6.2** when ready (≤12 files per commit).
-2. **Implement Phase 6.3** — room start → `MatchSession` + session authz.
-3. Continue **6.4 → 6.7** in order; one substep per reviewable change set.
+1. **Commit Phase 6.3** when ready (≤12 files per commit; may need two commits if including docs).
+2. **Implement Phase 6.4** — web API client + `OnlinePlayerProvider`.
+3. Continue **6.5 → 6.7** in order; one substep per reviewable change set.
 4. Do not wire Home **Play Online** until **6.5** (hub route exists).
 5. Tighten Home against `home-light-dark.webp` when not blocked on Phase 6.
 
