@@ -16,6 +16,7 @@ export function createGameSession({
     match: createMatch({players, roundsToPlay}),
     phase: SessionPhase.AwaitingRound,
     currentRound: null,
+    lastCompletedRound: null,
     activeRoundInstanceId: null,
     nextRoundInstanceSequence: 1,
   };

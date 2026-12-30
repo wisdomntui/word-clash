@@ -43,6 +43,7 @@ export function startRound(
       ...session,
       phase: SessionPhase.RoundActive,
       currentRound,
+      lastCompletedRound: null,
       activeRoundInstanceId: roundInstanceId,
       nextRoundInstanceSequence: session.nextRoundInstanceSequence + 1,
     },

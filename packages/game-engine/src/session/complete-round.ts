@@ -76,6 +76,7 @@ export function completeRound(session: GameSession): SessionResult {
     match.status === MatchStatus.Completed
       ? SessionPhase.MatchComplete
       : SessionPhase.AwaitingRound;
+  const completedRound = session.currentRound;
 
   return {
     accepted: true,
@@ -84,6 +85,7 @@ export function completeRound(session: GameSession): SessionResult {
       match,
       phase,
       currentRound: null,
+      lastCompletedRound: completedRound,
       activeRoundInstanceId: null,
     },
   };

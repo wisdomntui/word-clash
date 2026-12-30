@@ -106,6 +106,10 @@ describe('completeRound', () => {
     expect(finished.session.match.status).toBe(MatchStatus.Completed);
     expect(finished.session.match.winnerId).toBe('p2');
     expect(finished.session.currentRound).toBeNull();
+    expect(finished.session.lastCompletedRound?.status).toBe(
+      RoundStatus.Completed,
+    );
+    expect(finished.session.lastCompletedRound?.winnerId).toBe('p2');
   });
 
   it('rejects completing after the match is already finished', () => {
