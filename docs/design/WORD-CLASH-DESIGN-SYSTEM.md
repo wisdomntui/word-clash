@@ -38,6 +38,12 @@ Before implementing or materially changing a screen, check the registry below an
 | Match Result | `references/match-result-light-dark.webp` | Available |
 | Settings | `references/settings-light-dark.webp` | Available |
 | Gameplay | `references/gameplay-leave-match-light-dark.webp` | Available |
+| Online Create Room | `references/online-create-room-light-dark.webp` | Available |
+| Online Join Room | `references/online-join-room-light-dark.webp` | Available |
+| Online Lobby (Host) | `references/online-lobby-light-dark.webp` | Available |
+| Online Lobby (Guest) | `references/online-lobby-guest-light-dark.webp` | Available |
+| Online Hub | `references/online-hub-light-dark.webp` | Available |
+| Online Match Starting | `references/online-match-starting-light-dark.webp` | Available |
 
 The overview image is `references/product-overview.webp`. Use it only for overall product context and for screens that do not yet have an individual reference. Once an individual reference becomes available, use that image as the screen's visual source of truth.
 
