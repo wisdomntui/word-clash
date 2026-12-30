@@ -9,6 +9,7 @@ describe('health endpoints', () => {
     resetEnvCacheForTests();
     process.env.NODE_ENV = 'test';
     process.env.LOG_LEVEL = 'silent';
+    process.env.AUTH_TOKEN_PEPPER = 'test-auth-token-pepper-value';
     loadEnv(process.env, {force: true});
   });
 
